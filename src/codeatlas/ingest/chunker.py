@@ -26,6 +26,7 @@ MIN_MODULE_LINES = 2  # non-blank lines needed for a leftover run to become a mo
 MAX_LINE_CHARS = 2000  # a longer line means generated/minified code: skip the file
 MAX_CHUNK_CHARS = 8000  # code text per chunk is cut here (line range is kept)
 MAX_CHUNKS_PER_FILE = 400
+MAX_CALLS = 100  # call names recorded per definition
 
 
 @lru_cache
@@ -78,6 +79,8 @@ def _collect_calls(node: Node, skip: set[int] | None = None) -> list[str]:
         n = stack.pop()
         if skip and n.id in skip:
             continue
+        if len(seen) >= MAX_CALLS:
+            break
         if n.type in _CALL_TYPES:
             target = n.child_by_field_name("function") or n.child_by_field_name("constructor")
             name = _callee_name(target)
@@ -186,7 +189,8 @@ def _js_defs(root: Node) -> list[_Def]:
                 value = decl.child_by_field_name("value")
                 if value is not None and value.type in _JS_FUNC_VALUES:
                     name = _text(decl.child_by_field_name("name"))
-                    defs.append(_Def("function", name, name, outer.start_point.row, outer.end_point.row, outer))
+                    span = outer if len(node.named_children) == 1 else decl
+                    defs.append(_Def("function", name, name, span.start_point.row, span.end_point.row, decl))
         elif node.type in ("class_declaration", "abstract_class_declaration"):
             cname = _text(node.child_by_field_name("name"))
             body = node.child_by_field_name("body")
@@ -236,6 +240,7 @@ def chunk_file(repo: str, path: str, lang: str, text: str) -> list[Chunk]:
     defs = _python_defs(root) if py else _js_defs(root)
     imports = tuple((_python_imports(root) if py else _js_imports(root))[:200])
 
+    defs = defs[:MAX_CHUNKS_PER_FILE]  # bound the work before walking subtrees
     # Calls: a class header excludes its methods; everything else uses its own subtree.
     method_ids = {d.node.id for d in defs if d.kind == "method"}
     for d in defs:
@@ -256,7 +261,7 @@ def chunk_file(repo: str, path: str, lang: str, text: str) -> list[Chunk]:
                 code = code[:MAX_CHUNK_CHARS] + "\n# … (truncated)"
             chunks.append(Chunk.create(
                 repo=repo, path=path, lang=lang, kind=kind, name=name, qualname=qualname,
-                start_line=ws + 1, end_line=we + 1, code=code, calls=calls[:100], imports=imports,
+                start_line=ws + 1, end_line=we + 1, code=code, calls=calls, imports=imports,
             ))
 
     for d in defs:
