@@ -44,7 +44,7 @@ def main(repo_id: str, fuse: bool = False) -> None:
         if manual.exists():
             items += load_manual(svc, repo_id, manual)
         rows = []
-        for model in MODELS:
+        for model in (MODELS[:1] if fuse else MODELS):  # fused run: the fast default reranker only
             svc.retriever.reranker = CrossEncoderReranker(settings.model_copy(update={"rerank_model": model}))
             for cfg in configs:
                 if not cfg.rerank and model != MODELS[0]:
