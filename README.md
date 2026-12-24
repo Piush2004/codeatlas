@@ -9,7 +9,9 @@ tree-sitter, builds a call graph, indexes everything in Qdrant with hybrid BM25 
 cross-encoder (fused with the search ranking), pulls in callers/callees, and has a local LLM (Qwen 3.5 9B via Ollama) answer with numbered
 citations that link to the exact lines on GitHub. It runs on a laptop with no paid APIs.
 
-![CodeAtlas answering a question about pallets/click](docs/screenshot-ask.jpg)
+![Demo: CodeAtlas answers a question about pallets/click with citations, opens the cited code, then shows the eval page](docs/demo.gif)
+
+<sub>Recorded with `scripts/record_demo.py` against a local server. The ~8 s LLM wait is sped up to 2.5 s; everything else is real time.</sub>
 
 ## What makes it more than a "chat with your repo" demo
 
@@ -217,7 +219,7 @@ src/codeatlas/
   eval/     generate.py (leak-filtered questions) · metrics.py · run.py
   api/      app.py (FastAPI)          web/  index.html · app.js · styles.css (no build step)
   service.py (registry, indexing jobs)   cli.py (Typer)
-scripts/    ablate_reranker.py (compare cross-encoders) · results_table.py (README tables from results JSON)
+scripts/    ablate_reranker.py (compare cross-encoders) · results_table.py (README tables from results JSON) · record_demo.py (the demo GIF)
 evalsets/   hand-written questions, gold given as path::qualname
 docs/results/  the eval questions and results behind the tables above
 tests/      unit + API tests on a fixture repo with fake embedder/reranker/LLM (no downloads, no GPU)
