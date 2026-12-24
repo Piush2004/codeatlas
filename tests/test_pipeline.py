@@ -73,3 +73,21 @@ def test_graph_slots_go_to_best_reranked_neighbours(store, fixture_chunks):
     hits, _ = r.retrieve("sample", "save a value under a normalized key put", cfg)
     names = [h.chunk.qualname for h in hits]
     assert "Store._touch" in names and "Store.put" in names
+
+
+def test_rerank_fuse_blends_search_and_rerank_ranks(store, fixture_chunks):
+    class Reverse(FakeReranker):  # reranker that disagrees completely with search
+        def score(self, query, texts):
+            return [float(i) for i in range(len(texts))]
+
+    r = _retriever(store, fixture_chunks, Reverse())
+    base = RetrievalConfig(mode="bm25", rerank=False, graph=False, keep=4, prefer_source=False)
+    search_order = [h.chunk.id for h in r.retrieve("sample", "normalize key store value", base)[0]]
+    replace = RetrievalConfig(mode="bm25", rerank=True, graph=False, keep=4, candidates=4, prefer_source=False)
+    fuse = RetrievalConfig(mode="bm25", rerank=True, rerank_fuse=True, graph=False, keep=4, candidates=4,
+                           prefer_source=False)
+    rep = [h.chunk.id for h in r.retrieve("sample", "normalize key store value", replace)[0]]
+    fus = [h.chunk.id for h in r.retrieve("sample", "normalize key store value", fuse)[0]]
+    assert rep == list(reversed(search_order))
+    assert set(fus) == set(search_order) and fus != rep  # ties broken toward search order
+    assert fuse.name == "bm25+rerank-fuse"

@@ -17,6 +17,7 @@ from codeatlas.retrieve.rerank import Reranker
 class RetrievalConfig:
     mode: SearchMode = "hybrid"
     rerank: bool = True
+    rerank_fuse: bool = False  # final order = RRF(search rank, rerank rank) instead of rerank alone
     graph: bool = True
     candidates: int = 30  # pulled from search when a later stage will re-sort them
     keep: int = 8  # final context size, graph slots included
@@ -28,8 +29,11 @@ class RetrievalConfig:
 
     @property
     def name(self) -> str:
-        return "+".join([self.mode] + (["rerank"] if self.rerank else []) + (["graph"] if self.graph else []))
+        rr = ["rerank-fuse" if self.rerank_fuse else "rerank"] if self.rerank else []
+        return "+".join([self.mode] + rr + (["graph"] if self.graph else []))
 
+
+RRF_K = 60  # the standard reciprocal-rank-fusion constant
 
 # The five configurations the eval compares, from simplest to full pipeline.
 EVAL_CONFIGS = [
@@ -71,8 +75,17 @@ class Retriever:
         if cfg.rerank and hits:
             t = time.perf_counter()
             scores = self.reranker.score(query, [h.chunk.embed_text() for h in hits])
-            hits = [Hit(h.chunk, s, "rerank") for h, s in zip(hits, scores, strict=True)]
-            hits.sort(key=lambda h: h.score, reverse=True)
+            if cfg.rerank_fuse:
+                # Reciprocal rank fusion of the two orderings: the cross-encoder can promote, but a chunk that
+                # search ranked first cannot fall out of the context because the reranker misread it.
+                by_rerank = sorted(range(len(hits)), key=lambda i: -scores[i])
+                rr_rank = {i: r for r, i in enumerate(by_rerank)}
+                fused = [1 / (RRF_K + i + 1) + 1 / (RRF_K + rr_rank[i] + 1) for i in range(len(hits))]
+                order = sorted(range(len(hits)), key=lambda i: (-fused[i], i))
+                hits = [Hit(hits[i].chunk, fused[i], "rerank") for i in order]
+            else:
+                hits = [Hit(h.chunk, s, "rerank") for h, s in zip(hits, scores, strict=True)]
+                hits.sort(key=lambda h: h.score, reverse=True)
             timings["rerank_ms"] = (time.perf_counter() - t) * 1000
 
         if cfg.prefer_source and not _ASKS_ABOUT_TESTS.search(query):
