@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     llm_model: str = "qwen3.5:9b"
     llm_api_key: str = "ollama"
     llm_timeout_s: float = 180.0
+    # "none" turns off Qwen-style thinking on Ollama (17s -> <1s on short answers). Empty = omit.
+    llm_reasoning_effort: str = "none"
 
     # Indexing limits.
     max_file_bytes: int = 500_000
