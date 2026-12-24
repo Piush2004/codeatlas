@@ -1,7 +1,6 @@
 """A tiny key-value store used as a test fixture."""
 
 import json
-
 from pkg.util import normalize_key
 
 DEFAULT_TTL = 60
