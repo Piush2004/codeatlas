@@ -13,6 +13,10 @@ _THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
 class LLMUnavailable(RuntimeError):
     """The LLM server is unreachable or failing; retrieval results can still be shown."""
 
+    def __init__(self, message: str, partial=None):
+        super().__init__(message)
+        self.partial = partial  # an Answer with hits but no text, when retrieval already ran
+
 
 class LLM(Protocol):
     def chat(self, messages: list[dict], temperature: float = 0.1) -> str: ...

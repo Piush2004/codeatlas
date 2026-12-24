@@ -1,0 +1,108 @@
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+
+from codeatlas.answer.llm import FakeLLM, LLMUnavailable
+from codeatlas.api.app import create_app
+from codeatlas.index.embed import FakeEmbedder
+from codeatlas.models import RepoInfo
+from codeatlas.retrieve.rerank import FakeReranker
+from codeatlas.service import Service
+from tests.conftest import FIXTURE
+
+
+class DownLLM(FakeLLM):
+    def chat(self, messages, temperature=0.1):
+        raise LLMUnavailable("LLM unavailable: ConnectError")
+
+
+@pytest.fixture
+def make_client(settings):
+    made = []
+
+    def make(llm=None, allow_local=True):
+        settings.allow_local_paths = allow_local
+        svc = Service(settings, embedder=FakeEmbedder(), reranker=FakeReranker(),
+                      llm=llm or FakeLLM("It normalizes keys [1]."))
+        made.append(svc)
+        return TestClient(create_app(svc)), svc
+
+    yield make
+    for s in made:
+        s.close()
+
+
+def _wait_ready(client, repo_id, timeout=20):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        info = client.get(f"/api/repos/{repo_id}").json()
+        if info["status"] in ("ready", "error"):
+            return info
+        time.sleep(0.05)
+    raise AssertionError("indexing did not finish")
+
+
+def test_full_flow_index_then_ask(make_client):
+    client, _ = make_client()
+    r = client.post("/api/repos", json={"url": str(FIXTURE)})
+    assert r.status_code == 202
+    repo_id = r.json()["id"]
+    info = _wait_ready(client, repo_id)
+    assert info["status"] == "ready" and info["n_chunks"] > 5 and info["n_files"] == 5
+    assert any(x["id"] == repo_id for x in client.get("/api/repos").json())
+
+    r = client.post("/api/ask", json={"repo_id": repo_id, "question": "how are keys normalized?"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["citations"][0]["n"] == 1 and body["grounded"] is True
+    assert body["hits"] and "llm_ms" in body["timings"] and body["config"] == "hybrid+rerank+graph"
+
+    r = client.post("/api/ask", json={"repo_id": repo_id, "question": "keys", "mode": "bm25",
+                                      "rerank": False, "graph": False})
+    assert r.json()["config"] == "bm25"
+
+
+def test_unknown_repo_is_404(make_client):
+    client, _ = make_client()
+    assert client.post("/api/ask", json={"repo_id": "nope__nope", "question": "q"}).status_code == 404
+    assert client.get("/api/repos/nope__nope").status_code == 404
+
+
+def test_ask_while_indexing_is_409(make_client):
+    client, svc = make_client()
+    svc._put(RepoInfo(id="local__sample_repo", url=str(FIXTURE), status="embedding"))
+    r = client.post("/api/ask", json={"repo_id": "local__sample_repo", "question": "q"})
+    assert r.status_code == 409 and "still indexing" in r.json()["detail"]
+
+
+def test_llm_down_returns_503_with_hits(make_client):
+    client, _ = make_client(llm=DownLLM())
+    repo_id = client.post("/api/repos", json={"url": str(FIXTURE)}).json()["id"]
+    _wait_ready(client, repo_id)
+    r = client.post("/api/ask", json={"repo_id": repo_id, "question": "normalize key"})
+    assert r.status_code == 503
+    assert "LLM unavailable" in r.json()["detail"] and r.json()["hits"]
+
+
+def test_bad_urls_and_local_paths_rejected(make_client):
+    client, _ = make_client(allow_local=False)
+    assert client.post("/api/repos", json={"url": str(FIXTURE)}).status_code == 400
+    assert client.post("/api/repos", json={"url": "--upload-pack=x"}).status_code == 400
+
+
+def test_file_endpoint_blocks_traversal(make_client):
+    client, _ = make_client()
+    repo_id = client.post("/api/repos", json={"url": str(FIXTURE)}).json()["id"]
+    _wait_ready(client, repo_id)
+    ok = client.get(f"/api/repos/{repo_id}/file", params={"path": "pkg/util.py", "start": 4, "end": 6})
+    assert ok.status_code == 200 and ok.json()["lines"][0].startswith("def normalize_key")
+    for bad in ["../../etc/passwd", "/etc/passwd", "pkg/../../x.py", "C:/Windows/win.ini"]:
+        r = client.get(f"/api/repos/{repo_id}/file", params={"path": bad, "start": 1, "end": 2})
+        assert r.status_code == 400, bad
+
+
+def test_health(make_client):
+    client, _ = make_client()
+    body = client.get("/api/health").json()
+    assert body["ok"] is True and body["llm"] is True

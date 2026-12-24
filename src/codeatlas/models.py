@@ -73,6 +73,7 @@ class RepoInfo:
     n_files: int = 0
     n_chunks: int = 0
     error: str | None = None
+    progress: float = 0.0  # 0..1 within the current status
     indexed_at: str | None = None
     languages: dict[str, int] = field(default_factory=dict)
 

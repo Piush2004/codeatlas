@@ -30,6 +30,8 @@ class Settings(BaseSettings):
 
     # Indexing limits.
     max_file_bytes: int = 500_000
+    # Index local folders (CLI/dev). Off for the HTTP API by default: it would let callers read server paths.
+    allow_local_paths: bool = False
 
     @property
     def qdrant_path(self) -> Path:
