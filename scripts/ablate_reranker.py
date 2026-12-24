@@ -1,6 +1,7 @@
 """Compare cross-encoder rerankers on an indexed repo's eval set.
 
-    uv run python scripts/ablate_reranker.py pallets__click
+    uv run python scripts/ablate_reranker.py pallets__click            # rerank replaces the search order
+    uv run python scripts/ablate_reranker.py pallets__click --fuse     # rerank fused with it (RRF)
 
 Writes data/eval/<repo>/rerank_ablation.json and prints a table. The index (dense + BM25) is shared;
 only the reranker changes, so differences are the reranker's alone.
@@ -30,7 +31,11 @@ CONFIGS = [RetrievalConfig(mode="hybrid", rerank=False, graph=False),
            RetrievalConfig(mode="hybrid", rerank=True, graph=True)]
 
 
-def main(repo_id: str) -> None:
+def main(repo_id: str, fuse: bool = False) -> None:
+    configs = CONFIGS
+    if fuse:
+        configs = [RetrievalConfig(mode="hybrid", rerank=True, rerank_fuse=True, graph=False),
+                   RetrievalConfig(mode="hybrid", rerank=True, rerank_fuse=True, graph=True)]
     settings = Settings()
     svc = Service(settings)
     try:
@@ -41,7 +46,7 @@ def main(repo_id: str) -> None:
         rows = []
         for model in MODELS:
             svc.retriever.reranker = CrossEncoderReranker(settings.model_copy(update={"rerank_model": model}))
-            for cfg in CONFIGS:
+            for cfg in configs:
                 if not cfg.rerank and model != MODELS[0]:
                     continue  # the no-rerank baseline doesn't depend on the model
                 ranked, lat = {}, []
@@ -60,6 +65,8 @@ def main(repo_id: str) -> None:
                       f"R@8 {a['recall@8']:.2f}  MRR {a['mrr@8']:.2f}  multi {m.get('all_gold@8', 0):.2f}  "
                       f"p50 {row['p50_ms']:.0f} ms", flush=True)
         out = settings.eval_dir / repo_id / "rerank_ablation.json"
+        if fuse and out.exists():  # append the fused rows to the earlier run
+            rows = json.loads(out.read_text())["rows"] + rows
         out.write_text(json.dumps({"repo_id": repo_id, "n_items": len(items), "rows": rows}, indent=2))
         print(f"wrote {out}")
     finally:
@@ -67,4 +74,4 @@ def main(repo_id: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], fuse="--fuse" in sys.argv[2:])
