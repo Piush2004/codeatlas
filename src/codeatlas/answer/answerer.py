@@ -15,6 +15,7 @@ from codeatlas.retrieve.pipeline import RetrievalConfig, Retriever
 
 NOT_FOUND_TEXT = "I couldn't find this in the indexed code. Try rephrasing, or name a file or function."
 _CITE = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
+_CODE = re.compile(r"(```[\s\S]*?```|`[^`\n]*`)")  # `x[1]` is indexing, not a citation
 
 SYSTEM_PROMPT = """You are CodeAtlas, an assistant that answers questions about the {repo} codebase.
 You are given numbered code excerpts retrieved from the repository. Rules:
@@ -96,8 +97,10 @@ def parse_citations(text: str, n_blocks: int) -> tuple[str, list[int]]:
                 order.append(n)
         return f"[{', '.join(map(str, valid))}]" if valid else ""
 
-    cleaned = _CITE.sub(repl, text)
-    return re.sub(r"[ \t]+([.,;:])", r"\1", cleaned).strip(), order
+    parts = _CODE.split(text)  # odd indexes are code spans: leave them untouched
+    cleaned = "".join(p if i % 2 else re.sub(r"[ \t]+([.,;:])", r"\1", _CITE.sub(repl, p))
+                      for i, p in enumerate(parts))
+    return cleaned.strip(), order
 
 
 def permalink(repo: RepoInfo, path: str, start: int, end: int) -> str | None:

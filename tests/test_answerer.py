@@ -101,3 +101,9 @@ def test_permalink_encodes_path():
 
     url = permalink(REPO, "docs/a #b?c%d.py", 1, 2)
     assert url == "https://github.com/acme/sample/blob/abc123/docs/a%20%23b%3Fc%25d.py#L1-L2"
+
+
+def test_citation_markers_inside_code_are_left_alone():
+    text, nums = parse_citations("Reads `args[0]` and `x[1]` [2].\n```py\ny = z[3]\n```\nSee [1].", n_blocks=2)
+    assert "`args[0]`" in text and "`x[1]`" in text and "y = z[3]" in text
+    assert nums == [2, 1]

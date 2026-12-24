@@ -18,7 +18,7 @@ from codeatlas.index.embed import Embedder, FastEmbedder
 from codeatlas.index.store import VectorStore
 from codeatlas.ingest.chunker import chunk_file
 from codeatlas.ingest.graph import CodeGraph
-from codeatlas.ingest.repo import clone_repo, iter_source_files, normalize_repo_url, repo_id_from_url
+from codeatlas.ingest.repo import _rmtree, clone_repo, iter_source_files, normalize_repo_url, repo_id_from_url
 from codeatlas.models import Chunk, Hit, RepoInfo
 from codeatlas.retrieve.pipeline import RetrievalConfig, Retriever
 from codeatlas.retrieve.rerank import CrossEncoderReranker, Reranker
@@ -206,6 +206,10 @@ class Service:
             self._save_registry()
         (self.settings.graphs_dir / f"{repo_id}.json").unlink(missing_ok=True)
         self._files_path(repo_id).unlink(missing_ok=True)
+        if not info.is_local and info.path:  # our own clone; never delete a user's local folder
+            clone = Path(info.path).resolve()
+            if clone.is_relative_to(self.settings.repos_dir.resolve()):
+                _rmtree(clone)
 
     # ---------- querying ----------
     def ask(self, repo_id: str, question: str, cfg: RetrievalConfig) -> Answer:

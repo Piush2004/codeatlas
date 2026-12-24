@@ -142,10 +142,11 @@ async function submitAsk() {
 function renderMarkdown(src) {
   const blocks = [];
   let text = esc(src).replace(/```(\w*)\n([\s\S]*?)```/g, (_, _l, code) => { blocks.push(code); return `\u0000${blocks.length - 1}\u0000`; });
-  const inline = (s) => s
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
-    .replace(/\[(\d+(?:,\s*\d+)*)\]/g, (_, nums) => nums.split(/,\s*/).map((n) => `<span class="cite" data-n="${n}">${n}</span>`).join(""));
+  // Code spans are kept verbatim: `x[1]` is indexing, not a citation.
+  const inline = (s) => s.split(/(`[^`]+`)/).map((part, i) => i % 2
+    ? `<code>${part.slice(1, -1)}</code>`
+    : part.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+      .replace(/\[(\d+(?:,\s*\d+)*)\]/g, (_, nums) => nums.split(/,\s*/).map((n) => `<span class="cite" data-n="${n}">${n}</span>`).join(""))).join("");
   const out = []; let list = null;
   for (const line of text.split("\n")) {
     const m = line.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/);

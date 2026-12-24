@@ -196,3 +196,15 @@ def test_ui_is_served_with_revalidation(make_client):
     r = client.get("/")
     assert r.status_code == 200 and "CodeAtlas" in r.text and r.headers["cache-control"] == "no-cache"
     assert client.get("/static/app.js").headers["cache-control"] == "no-cache"
+
+
+def test_delete_removes_cloned_checkout(make_client):
+    client, svc = make_client()
+    from codeatlas.models import RepoInfo as RI
+
+    clone = svc.settings.repos_dir / "acme__demo"
+    clone.mkdir(parents=True)
+    (clone / "a.py").write_text("x = 1\n")
+    svc._put(RI(id="acme__demo", url="https://github.com/acme/demo", sha="abc", path=str(clone), status="ready"))
+    assert client.delete("/api/repos/acme__demo").status_code == 204
+    assert not clone.exists()
