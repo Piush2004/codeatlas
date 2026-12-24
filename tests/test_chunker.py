@@ -121,3 +121,14 @@ def test_chunk_code_and_count_are_capped():
     assert all(len(c.code) <= chunker.MAX_CHUNK_CHARS + 20 for c in big)
     many = "\n\n".join(f"def f{i}():\n    return {i}" for i in range(chunker.MAX_CHUNKS_PER_FILE + 50))
     assert len(chunk_file("s", "many.py", "python", many)) == chunker.MAX_CHUNKS_PER_FILE
+
+
+def test_python_overload_stubs_are_skipped():
+    text = (
+        "import typing as t\n\n"
+        "@t.overload\ndef f(x: int) -> int: ...\n\n"
+        "@typing.overload\ndef f(x: str) -> str: ...\n\n"
+        "def f(x):\n    return x\n"
+    )
+    fs = [c for c in chunk_file("s", "o.py", "python", text) if c.qualname == "f"]
+    assert len(fs) == 1 and fs[0].start_line == 9

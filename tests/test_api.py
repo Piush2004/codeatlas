@@ -180,3 +180,12 @@ def test_local_url_redacted_even_before_sha_is_known(make_client):
     svc._put(RepoInfo(id="local__x", url="C:/secret/place/x", status="queued"))
     info = client.get("/api/repos/local__x").json()
     assert "secret" not in str(info) and info["url"] == "local:x"
+
+
+def test_index_errors_do_not_leak_server_paths(make_client, tmp_path):
+    client, svc = make_client()
+    empty = tmp_path / "secret_dir" / "empty_repo"
+    empty.mkdir(parents=True)
+    repo_id = client.post("/api/repos", json={"url": str(empty)}).json()["id"]
+    info = _wait_ready(client, repo_id)
+    assert info["status"] == "error" and "secret_dir" not in info["error"] and str(tmp_path) not in info["error"]

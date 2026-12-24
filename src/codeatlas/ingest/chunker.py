@@ -133,6 +133,13 @@ def _js_imports(root: Node) -> list[str]:
 # ---------- definitions ----------
 
 
+def _is_overload(n: Node) -> bool:
+    """@overload / @t.overload / @typing.overload stubs carry no body worth retrieving."""
+    if n.type != "decorated_definition":
+        return False
+    return any(c.type == "decorator" and _text(c).rstrip().endswith("overload") for c in n.children)
+
+
 def _python_defs(root: Node) -> list[_Def]:
     defs: list[_Def] = []
 
@@ -146,6 +153,8 @@ def _python_defs(root: Node) -> list[_Def]:
 
     for top in root.children:
         outer, node = unwrap(top)
+        if _is_overload(outer):
+            continue
         if node.type == "function_definition":
             name = _text(node.child_by_field_name("name"))
             defs.append(_Def("function", name, name, outer.start_point.row, outer.end_point.row, outer))
@@ -156,7 +165,7 @@ def _python_defs(root: Node) -> list[_Def]:
             if body is not None:
                 for member in body.children:
                     m_outer, m = unwrap(member)
-                    if m.type == "function_definition":
+                    if m.type == "function_definition" and not _is_overload(m_outer):
                         methods.append((m_outer, m))
             header_end = (methods[0][0].start_point.row - 1) if methods else outer.end_point.row
             defs.append(_Def("class", cname, cname, outer.start_point.row, header_end, outer))
@@ -229,11 +238,11 @@ def chunk_file(repo: str, path: str, lang: str, text: str) -> list[Chunk]:
     try:
         tree = _parser(lang).parse(text.encode("utf-8"))
     except Exception as exc:  # noqa: BLE001 - a bad file must never stop indexing
-        log.warning("skip %s: parse failed: %s", path, exc)
+        log.warning("skip %r: parse failed: %s", path, type(exc).__name__)
         return []
     lines = text.split("\n")
     if any(len(ln) > MAX_LINE_CHARS for ln in lines):
-        log.info("skip %s: looks generated (line over %d chars)", path, MAX_LINE_CHARS)
+        log.info("skip %r: looks generated (line over %d chars)", path, MAX_LINE_CHARS)
         return []
     root = tree.root_node
     py = lang == "python"

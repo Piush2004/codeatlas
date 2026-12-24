@@ -38,8 +38,15 @@ def make_service(allow_local: bool = True):
     return Service(settings)
 
 
+class _SafeFormatter(logging.Formatter):
+    def format(self, record: logging.LogRecord) -> str:
+        return _CTRL.sub("", super().format(record))
+
+
 def _setup_logging(verbose: bool) -> None:
-    logging.basicConfig(level=logging.INFO if verbose else logging.WARNING, format="%(levelname)s %(message)s")
+    handler = logging.StreamHandler()
+    handler.setFormatter(_SafeFormatter("%(levelname)s %(message)s"))
+    logging.basicConfig(level=logging.INFO if verbose else logging.WARNING, handlers=[handler], force=True)
 
 
 @app.command()
@@ -155,6 +162,10 @@ def serve(host: str = "127.0.0.1", port: int = 8000):
 
     _setup_logging(True)
     settings = Settings()
+    if host not in ("127.0.0.1", "localhost", "::1") and not settings.api_token and not settings.allow_unauthenticated:
+        console.print("[red]Refusing to listen on a non-loopback address without CODEATLAS_API_TOKEN.[/] "
+                      "Set a token, or CODEATLAS_ALLOW_UNAUTHENTICATED=1 if the port is only reachable locally.")
+        raise typer.Exit(2)
     svc = Service(settings)
     console.print(f"CodeAtlas on http://{host}:{port}  (LLM {settings.llm_base_url} · {settings.llm_model})")
     uvicorn.run(create_app(svc), host=host, port=port, log_level="info")

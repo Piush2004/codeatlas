@@ -16,6 +16,8 @@ services:
       CODEATLAS_LLM_MODEL: ${CODEATLAS_LLM_MODEL:-qwen3.5:9b}
       CODEATLAS_ALLOWED_HOSTS: '["localhost","127.0.0.1"]'
       CODEATLAS_API_TOKEN: ${CODEATLAS_API_TOKEN:-}
+      # The port is published on 127.0.0.1 only, so running without a token is acceptable here.
+      CODEATLAS_ALLOW_UNAUTHENTICATED: ${CODEATLAS_ALLOW_UNAUTHENTICATED:-1}
     extra_hosts: ["host.docker.internal:host-gateway"]
     volumes: [data:/data]
     restart: unless-stopped

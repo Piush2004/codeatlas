@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import threading
 from collections import Counter
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -170,7 +171,13 @@ class Service:
             log.info("indexed %s: %d files, %d chunks, %d edges", repo_id, n_files, len(chunks), len(graph.edges()))
         except Exception as exc:  # noqa: BLE001 - surface any failure on the repo card
             log.exception("indexing %s failed", repo_id)
-            self._update(repo_id, status="error", error=str(exc)[:500])
+            self._update(repo_id, status="error", error=self._scrub(f"{type(exc).__name__}: {exc}")[:300])
+
+    def _scrub(self, msg: str) -> str:
+        """Remove server filesystem locations from a message shown to API clients."""
+        for p in {str(self.settings.data_dir.resolve()), str(self.settings.data_dir)}:
+            msg = msg.replace(p, "<data>")
+        return re.sub(r"(?:[A-Za-z]:)?[\\/][^\s'\"]*[\\/][^\s'\"]*", "<path>", msg)
 
     def graph(self, repo_id: str) -> CodeGraph:
         with self._lock:

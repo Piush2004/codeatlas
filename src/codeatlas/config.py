@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     allowed_hosts: list[str] = ["localhost", "127.0.0.1", "[::1]"]
     # If set, every /api route except /api/health needs "Authorization: Bearer <token>".
     api_token: str = ""
+    # `serve` refuses a non-loopback host without a token unless this is set (e.g. Docker bound to 127.0.0.1).
+    allow_unauthenticated: bool = False
 
     @property
     def qdrant_path(self) -> Path:

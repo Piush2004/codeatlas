@@ -77,11 +77,13 @@ def clone_repo(url: str, dest: Path, timeout_s: int = 600) -> tuple[Path, str]:
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
     proc = subprocess.run(
         # core.symlinks=false: links in an untrusted repo are checked out as plain text files.
-        ["git", "-c", "core.symlinks=false", "clone", "--depth", "1", "--single-branch", "--", clean, str(dest)],
+        ["git", "-c", "core.symlinks=false", "clone", "--quiet", "--depth", "1", "--single-branch", "--", clean,
+         str(dest)],
         capture_output=True, text=True, timeout=timeout_s, env=env,
     )
     if proc.returncode != 0:
-        raise RuntimeError(f"git clone failed: {proc.stderr.strip()[-400:]}")
+        detail = proc.stderr.replace(str(dest), "<dest>").strip()[-300:]
+        raise RuntimeError(f"git clone failed: {detail}")
     sha = subprocess.run(["git", "-C", str(dest), "rev-parse", "HEAD"],
                          capture_output=True, text=True, check=True).stdout.strip()
     return dest, sha
@@ -104,18 +106,18 @@ def iter_source_files(root: Path, max_bytes: int = 500_000) -> Iterator[tuple[st
             try:
                 st = full.lstat()
                 if not stat.S_ISREG(st.st_mode) or not full.resolve().is_relative_to(root_real):
-                    log.warning("skip %s: not a regular file inside the repo", rel)
+                    log.warning("skip %r: not a regular file inside the repo", rel)
                     continue
                 with open(full, "rb") as fh:
                     raw = fh.read(max_bytes + 1)
                 if len(raw) > max_bytes:
-                    log.info("skip %s: larger than %d bytes", rel, max_bytes)
+                    log.info("skip %r: larger than %d bytes", rel, max_bytes)
                     continue
                 text = raw.decode("utf-8")
             except UnicodeDecodeError:
-                log.warning("skip %s: not UTF-8", rel)
+                log.warning("skip %r: not UTF-8", rel)
                 continue
             except OSError as exc:
-                log.warning("skip %s: %s", rel, exc)
+                log.warning("skip %r: %s", rel, type(exc).__name__)
                 continue
             yield rel, lang, text

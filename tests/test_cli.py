@@ -35,3 +35,10 @@ def test_index_ask_and_eval_flow(settings, monkeypatch):
 
 def test_safe_strips_markup_and_control_chars():
     assert cli._safe("[red]x[/]\x1b[31mevil\x07") == "\\[red]x\\[/]evil"  # whole ANSI sequence and BEL removed
+
+
+def test_serve_refuses_public_host_without_token(monkeypatch):
+    monkeypatch.delenv("CODEATLAS_API_TOKEN", raising=False)
+    monkeypatch.delenv("CODEATLAS_ALLOW_UNAUTHENTICATED", raising=False)
+    r = CliRunner().invoke(cli.app, ["serve", "--host", "0.0.0.0"])
+    assert r.exit_code == 2 and "Refusing" in r.output
