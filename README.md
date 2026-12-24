@@ -1,0 +1,170 @@
+# CodeAtlas
+
+**Ask questions about any GitHub repo. Get answers cited to `file:line`. Every retrieval choice is measured.**
+
+CodeAtlas is a local-first RAG system for source code. It splits a repository into functions and classes with
+tree-sitter, builds a call graph, indexes everything in Qdrant with hybrid BM25 + dense vectors, reranks with a
+cross-encoder, pulls in callers/callees, and has a local LLM (Qwen 3.5 9B via Ollama) answer with numbered
+citations that link to the exact lines on GitHub. It runs on a laptop with no paid APIs.
+
+![CodeAtlas answering a question about pallets/click](docs/screenshot-ask.png)
+
+## What makes it more than a "chat with your repo" demo
+
+- **Measured, not vibes.** An eval harness builds questions from the repo itself (leak-filtered so keyword
+  matching can't cheat) and compares five retrieval configurations on Recall@k, MRR, multi-hop recall and
+  latency. The results are in the UI and below.
+- **Code-aware retrieval.** Chunks follow code structure (function / method / class header / module), keep
+  1-based line ranges, and split long functions into overlapping windows. BM25 sees identifiers split into
+  their parts (`fetchUserById` → `fetch user by id`), so plain-English questions match code.
+- **Call-graph expansion.** Questions like "what happens when a group runs a subcommand" span functions that
+  don't look alike. The graph adds callers and callees of the top hits into reserved context slots, with
+  helper hubs filtered out and the reranker picking which neighbours earn a slot.
+- **Citations you can check.** The model must cite `[n]`. Unknown markers are dropped, uncited answers are
+  flagged, and the model answers `NOT_FOUND` instead of guessing. Each citation opens the exact lines in the
+  side panel and on GitHub at the indexed commit.
+- **Treats the repo as untrusted input.** It covers symlinks, oversized and generated files, prompt injection
+  through code comments, path traversal, UNC paths and terminal escape codes. See [Security](#security).
+
+## Results
+
+<!-- RESULTS:START -->
+_Run `codeatlas eval run <repo>` to fill this in._
+<!-- RESULTS:END -->
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Ingest
+      A[git clone --depth 1<br/>pinned SHA] --> B[tree-sitter chunker<br/>py / js / ts]
+      B --> C[call graph<br/>name resolution]
+    end
+    subgraph Index
+      B --> D[fastembed dense<br/>jina-v2-base-code]
+      B --> E[BM25 sparse<br/>identifier-split]
+      D & E --> F[(Qdrant)]
+    end
+    subgraph Query
+      Q[question] --> G[hybrid search<br/>RRF fusion, top 30]
+      F --> G
+      G --> H[cross-encoder rerank]
+      H --> I[graph expansion<br/>callers / callees]
+      C --> I
+      I --> J[Qwen 3.5 9B via Ollama<br/>numbered excerpts]
+      J --> K[citation validation<br/>file:line + permalinks]
+    end
+```
+
+| Stage | Choice | Why |
+|---|---|---|
+| Chunking | tree-sitter, one chunk per function/method/class header | Retrieval units match how developers think; line ranges are exact |
+| Dense embeddings | `jinaai/jina-embeddings-v2-base-code` (fastembed, ONNX, CPU) | Code-trained; CPU keeps the 8 GB GPU free for the LLM |
+| Sparse | Qdrant BM25 with IDF, identifiers split into parts | Exact names still win, plain English still matches |
+| Fusion | Qdrant Reciprocal Rank Fusion | No score calibration needed between dense and sparse |
+| Rerank | `jinaai/jina-reranker-v1-turbo-en` cross-encoder | Large precision gain for about 1.5 s on CPU |
+| Graph | name-resolved call edges (same class > same file > import > unique) | Ambiguous names are dropped, not guessed |
+| LLM | any OpenAI-compatible endpoint; default Ollama `qwen3.5:9b` | Local and free; `reasoning_effort: none` cuts latency from 17 s to under 1 s on short answers |
+
+## Quickstart
+
+Prerequisites: Python 3.12 with [uv](https://docs.astral.sh/uv/), git, and [Ollama](https://ollama.com) with a model
+pulled (`ollama pull qwen3.5:9b`).
+
+```bash
+uv sync
+uv run codeatlas index pallets/click          # clone, chunk, graph, embed (CPU, ~10-15 min for ~1.5k chunks)
+uv run codeatlas ask pallets__click "How does a group dispatch to its subcommands?" --show-context
+uv run codeatlas serve                          # web UI on http://127.0.0.1:8000
+```
+
+The eval:
+
+```bash
+uv run codeatlas eval gen pallets__click        # LLM writes leak-filtered single- and multi-hop questions
+uv run codeatlas eval run pallets__click --answers
+```
+
+Docker (app + Qdrant server, LLM on the host's Ollama):
+
+```bash
+docker compose up --build                       # http://127.0.0.1:8000
+docker compose --profile ollama up --build      # also run Ollama in a GPU container
+```
+
+### Configuration
+
+All settings are environment variables with the `CODEATLAS_` prefix, or a `.env` file.
+
+| Variable | Default | |
+|---|---|---|
+| `CODEATLAS_LLM_BASE_URL` | `http://127.0.0.1:11434/v1` | Any OpenAI-compatible server |
+| `CODEATLAS_LLM_MODEL` | `qwen3.5:9b` | |
+| `CODEATLAS_LLM_REASONING_EFFORT` | `none` | Empty string to let the model think |
+| `CODEATLAS_QDRANT_URL` | _(unset)_ | Unset → embedded Qdrant on disk in `data/qdrant` |
+| `CODEATLAS_DENSE_MODEL` / `_RERANK_MODEL` | jina code / jina turbo | Any fastembed model |
+| `CODEATLAS_API_TOKEN` | _(unset)_ | Require `Authorization: Bearer …` on `/api/*` |
+| `CODEATLAS_ALLOWED_HOSTS` | `["localhost","127.0.0.1","[::1]"]` | Host-header allowlist (DNS rebinding) |
+| `CODEATLAS_ALLOW_LOCAL_PATHS` | `false` | Let the API index server folders (the CLI always may) |
+
+## How the eval works
+
+1. **Single-hop questions.** For sampled functions (documented ones first), the LLM writes the question a
+   newcomer would ask. Gold = that function's line span.
+2. **Multi-hop questions.** For a resolved call edge A → B, the LLM writes a question that needs both.
+   Gold = both spans. `all-gold@8` counts only questions where both are in the 8-chunk context.
+3. **Hand-written questions** (`evalsets/*.manual.json`) name gold code by symbol (`path::qualname`), so they
+   survive upstream line changes.
+4. **Leak filter.** A generated question is dropped if it contains the target's name or any part of it
+   (`parse_args` → `parse`, `args`), or anything code-like (snake_case, camelCase, backticks, `call()`).
+   Without this, BM25 "wins" by string matching and the comparison means nothing.
+5. **Same budget for everyone.** Every config returns 8 chunks. Graph expansion takes 3 of those 8 slots;
+   it doesn't get extra context.
+6. **Answer-level checks** (`--answers`): citation precision (share of cited chunks that overlap gold) and the
+   abstention rate on off-topic questions.
+
+**Limitations, stated plainly.** The questions are LLM-written from the code, so they're cleaner than real user
+questions. A chunk counts as a hit when it overlaps the gold span, which is lenient for class-header chunks.
+The eval covers two repos, so treat differences of a few points as noise.
+
+## Security
+
+The indexed repository is untrusted input, and the server may be reachable by others:
+
+- **Ingest.** It accepts only `https://github.com/owner/name` (argument-injection safe; clones run with `--` and
+  `core.symlinks=false`). It skips symlinks and anything resolving outside the repo, bounds reads by size,
+  skips generated files (lines over 2,000 characters), and caps chunks per file, chunk size and calls per
+  chunk.
+- **Prompt.** Code goes in fences longer than any backtick run inside it, headers are flattened to one line, and
+  the system prompt marks excerpts as untrusted data. "Has citations" is shown as a signal, not as proof.
+- **API.** A `TrustedHostMiddleware` allowlist and an optional bearer token. The snippet endpoint serves only
+  files the indexer accepted. Server paths are never returned. Local-folder repos are gated on every read
+  path. `serve` refuses a public bind address without a token.
+- **UI and CLI.** Every server string is HTML-escaped. CLI output strips ANSI sequences and escapes Rich
+  markup.
+
+## Project layout
+
+```
+src/codeatlas/
+  ingest/   repo.py (clone, safe file walk) · chunker.py (tree-sitter) · graph.py (call graph)
+  index/    embed.py (fastembed + fake) · store.py (Qdrant dense/BM25/hybrid)
+  retrieve/ pipeline.py (search → rerank → graph) · rerank.py
+  answer/   llm.py (OpenAI-compatible client) · answerer.py (prompt, citation validation)
+  eval/     generate.py (leak-filtered questions) · metrics.py · run.py
+  api/      app.py (FastAPI)          web/  index.html · app.js · styles.css (no build step)
+  service.py (registry, indexing jobs)   cli.py (Typer)
+tests/      unit + API tests on a fixture repo with fake embedder/reranker/LLM (no downloads, no GPU)
+```
+
+```bash
+uv run pytest -q      # tests
+uv run ruff check .   # lint
+```
+
+## Roadmap
+
+- An agentic mode (search / open file / follow symbol tools) measured against the fixed pipeline
+- More languages (Go, Rust, Java), since the chunker is a small per-language table
+- Incremental re-indexing on new commits
+- Streaming answers

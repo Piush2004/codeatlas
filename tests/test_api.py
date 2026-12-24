@@ -189,3 +189,10 @@ def test_index_errors_do_not_leak_server_paths(make_client, tmp_path):
     repo_id = client.post("/api/repos", json={"url": str(empty)}).json()["id"]
     info = _wait_ready(client, repo_id)
     assert info["status"] == "error" and "secret_dir" not in info["error"] and str(tmp_path) not in info["error"]
+
+
+def test_ui_is_served_with_revalidation(make_client):
+    client, _ = make_client()
+    r = client.get("/")
+    assert r.status_code == 200 and "CodeAtlas" in r.text and r.headers["cache-control"] == "no-cache"
+    assert client.get("/static/app.js").headers["cache-control"] == "no-cache"

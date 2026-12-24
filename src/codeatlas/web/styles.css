@@ -113,6 +113,8 @@ button.ghost:hover { color: var(--bad); border-color: var(--bad); }
   overflow: hidden; min-width: 34px; }
 .t-search { background: #5eead4; } .t-rerank { background: var(--rerank); } .t-graph { background: var(--graph); }
 .t-llm { background: #fbbf24; }
+.timing-legend { padding: 8px 0 0; font-family: var(--mono); font-size: 11px; }
+.timing-legend i { width: 9px; height: 9px; }
 .error { color: var(--bad); }
 
 .empty { padding: 26px 8px; }
@@ -156,7 +158,9 @@ button.ghost:hover { color: var(--bad); border-color: var(--bad); }
 .repo-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .repo-name { font-family: var(--mono); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .status { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--panel-2); }
-.status.ready { color: var(--good); } .status.error { color: var(--bad); } .status.busy { color: var(--warn); }
+.status.ready { color: var(--good); } .status.timing-legend { padding: 8px 0 0; font-family: var(--mono); font-size: 11px; }
+.timing-legend i { width: 9px; height: 9px; }
+.error { color: var(--bad); } .status.busy { color: var(--warn); }
 .bar { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; }
 .bar > div { height: 100%; background: var(--accent); transition: width .4s; }
 .stats { display: flex; gap: 16px; color: var(--muted); font-size: 12.5px; font-family: var(--mono); flex-wrap: wrap; }

@@ -126,7 +126,8 @@ async function submitAsk() {
   $("#ask-empty").classList.add("hidden");
   $("#answer").classList.remove("hidden");
   $("#ans-text").innerHTML = `<p class="muted">Retrieving and answering…</p>`;
-  $("#ans-timing").innerHTML = "";
+  $("#ans-timing").innerHTML = ""; $("#ans-legend").innerHTML = "";
+  $(".answer-head").classList.add("hidden");
   try {
     const res = await api("/api/ask", { method: "POST", body: JSON.stringify({
       repo_id, question, mode: state.mode, rerank: $("#opt-rerank").checked, graph: $("#opt-graph").checked }) });
@@ -158,6 +159,7 @@ function renderMarkdown(src) {
 
 function renderAnswer(res, errorMsg) {
   state.last = res;
+  $(".answer-head").classList.remove("hidden");
   if (!errorMsg) $("#ans-text").innerHTML = renderMarkdown(res.text);
   $("#ans-config").textContent = res.config || "";
   const g = $("#ans-grounded");
@@ -169,8 +171,12 @@ function renderAnswer(res, errorMsg) {
   const t = res.timings || {};
   const parts = [["search", t.search_ms], ["rerank", t.rerank_ms], ["graph", t.graph_ms], ["llm", t.llm_ms]].filter(([, v]) => v != null);
   const total = parts.reduce((a, [, v]) => a + v, 0) || 1;
-  $("#ans-timing").innerHTML = parts.map(([k, v]) =>
-    `<div class="t-${k}" style="flex:${Math.max(v / total, 0.06)}" title="${k} ${v.toFixed(0)} ms">${k} ${v < 1000 ? v.toFixed(0) + "ms" : (v / 1000).toFixed(1) + "s"}</div>`).join("");
+  const fmt = (v) => (v < 1000 ? `${v.toFixed(0)} ms` : `${(v / 1000).toFixed(1)} s`);
+  $("#ans-timing").innerHTML = parts.map(([k, v]) => {
+    const share = v / total;
+    return `<div class="t-${k}" style="flex:${Math.max(share, 0.04)}" title="${k} ${fmt(v)}">${share > 0.14 ? `${k} ${fmt(v)}` : ""}</div>`;
+  }).join("");
+  $("#ans-legend").innerHTML = parts.map(([k, v]) => `<span><i class="t-${k}"></i>${k} ${fmt(v)}</span>`).join("");
 
   const cited = new Set((res.citations || []).map((c) => c.n));
   const hits = res.hits || [];
@@ -185,13 +191,18 @@ function renderAnswer(res, errorMsg) {
   if (first) openSource(first);
 }
 
-const KW = /\b(def|class|return|if|elif|else|for|while|import|from|as|with|try|except|finally|raise|yield|async|await|lambda|function|const|let|var|new|export|throw|catch|interface|type|extends|self|this|None|True|False|null|undefined)\b/g;
+// One left-to-right pass over the raw line: comments, strings, keywords. Each token is escaped on its own,
+// so highlighting can never touch markup it produced itself.
+const TOK = /(#.*$|\/\/.*$)|("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?|`[^`]*`?)|\b(def|class|return|if|elif|else|for|while|import|from|as|with|try|except|finally|raise|yield|async|await|lambda|function|const|let|var|new|export|throw|catch|interface|type|extends|self|this|None|True|False|null|undefined)\b/g;
 function highlight(line) {
-  const e = esc(line);
-  const ci = e.search(/(#|\/\/)/);
-  const [code, com] = ci >= 0 && !/["'`]/.test(e.slice(0, ci)) ? [e.slice(0, ci), e.slice(ci)] : [e, ""];
-  return code.replace(/(&quot;.*?&quot;|&#39;.*?&#39;)/g, '<span class="str">$1</span>').replace(KW, '<span class="kw">$1</span>')
-    + (com ? `<span class="com">${com}</span>` : "");
+  let out = "", last = 0;
+  for (const m of line.matchAll(TOK)) {
+    out += esc(line.slice(last, m.index));
+    const cls = m[1] ? "com" : m[2] ? "str" : "kw";
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(line.slice(last));
 }
 
 async function openSource(n) {

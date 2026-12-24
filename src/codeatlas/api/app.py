@@ -51,7 +51,10 @@ def create_app(service: Service) -> FastAPI:
             given = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
             if not hmac.compare_digest(given.encode(), token.encode()):
                 return JSONResponse({"detail": "Missing or invalid API token"}, status_code=401)
-        return await call_next(request)
+        response = await call_next(request)
+        if path == "/" or path.startswith("/static/"):
+            response.headers["Cache-Control"] = "no-cache"  # revalidate via ETag so UI updates show up
+        return response
 
     @app.exception_handler(RepoNotFound)
     async def _nf(_r: Request, exc: RepoNotFound):
