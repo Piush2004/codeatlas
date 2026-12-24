@@ -109,3 +109,17 @@ def test_eval_results_do_not_contain_server_paths(svc):
     items = [EvalItem("q1", "normalize key", "single", [GoldSpan("pkg/util.py", 4, 6)])]
     res = run_eval(svc, "local__sample_repo", items, EVAL_CONFIGS[:1])
     assert str(FIXTURE.resolve()) not in json.dumps(res)
+
+
+def test_manual_items_resolve_symbols_to_spans(svc, tmp_path):
+    from codeatlas.eval.generate import load_manual
+
+    path = tmp_path / "m.json"
+    path.write_text(json.dumps([
+        {"question": "How are keys tidied before storage?", "symbols": ["pkg/util.py::normalize_key"]},
+        {"question": "How is a value saved?", "symbols": ["pkg/store.py::Store.put", "pkg/util.py::normalize_key"]},
+        {"question": "Unknown symbol", "symbols": ["pkg/nope.py::missing"]},
+    ]))
+    items = load_manual(svc, "local__sample_repo", path)
+    assert [len(i.gold) for i in items] == [1, 2]  # the unresolvable item is dropped
+    assert items[0].kind == "manual" and items[0].gold[0] == GoldSpan("pkg/util.py", 4, 6)

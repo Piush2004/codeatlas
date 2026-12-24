@@ -179,3 +179,25 @@ def save_items(path: Path, items: list[EvalItem]) -> None:
 
 def load_items(path: Path) -> list[EvalItem]:
     return [EvalItem.from_dict(d) for d in json.loads(path.read_text(encoding="utf-8"))]
+
+
+def load_manual(service, repo_id: str, path: Path) -> list[EvalItem]:
+    """Hand-written questions whose gold is given as "path::qualname" symbols, resolved to current line spans.
+
+    Symbols survive upstream line changes; items whose symbols no longer exist are dropped (logged in the count).
+    """
+    chunks = service.store.all_chunks(repo_id)
+    spans: dict[str, GoldSpan] = {}
+    for c in sorted(chunks, key=lambda c: c.start_line):
+        key = f"{c.path}::{c.qualname}"
+        if key in spans:  # windows of one long symbol: widen the span
+            g = spans[key]
+            spans[key] = GoldSpan(g.path, min(g.start_line, c.start_line), max(g.end_line, c.end_line))
+        else:
+            spans[key] = GoldSpan(c.path, c.start_line, c.end_line)
+    items: list[EvalItem] = []
+    for i, d in enumerate(json.loads(path.read_text(encoding="utf-8"))):
+        gold = [spans[s] for s in d["symbols"] if s in spans]
+        if gold and len(gold) == len(d["symbols"]):
+            items.append(EvalItem(f"h{i:03d}", d["question"], "manual", gold))
+    return items

@@ -121,7 +121,7 @@ def eval_gen(repo: str, single: int = 40, multi: int = 20, seed: int = 0):
 @eval_app.command("run")
 def eval_run(repo: str, answers: Annotated[bool, typer.Option(help="Also run end-to-end answer checks")] = False):
     """Run all retrieval configurations over the eval set and print the comparison."""
-    from codeatlas.eval.generate import load_items
+    from codeatlas.eval.generate import load_items, load_manual
     from codeatlas.eval.run import run_answer_eval, run_eval
 
     svc = make_service()
@@ -130,7 +130,7 @@ def eval_run(repo: str, answers: Annotated[bool, typer.Option(help="Also run end
         items = load_items(qpath) if qpath.exists() else []
         manual = MANUAL_DIR / f"{repo}.manual.json"
         if manual.exists():
-            items += load_items(manual)
+            items += load_manual(svc, repo, manual)
         if not items:
             console.print(f"[red]No questions.[/] Run: codeatlas eval gen {repo}")
             raise typer.Exit(1)
