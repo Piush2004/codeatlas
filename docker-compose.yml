@@ -1,0 +1,32 @@
+# docker compose up            -> app + Qdrant, LLM = Ollama running on the host (port 11434)
+# docker compose --profile ollama up   -> also runs Ollama in a container with the GPU
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.21.0
+    volumes: [qdrant:/qdrant/storage]
+    restart: unless-stopped
+
+  app:
+    build: .
+    depends_on: [qdrant]
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      CODEATLAS_QDRANT_URL: http://qdrant:6333
+      CODEATLAS_LLM_BASE_URL: ${CODEATLAS_LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      CODEATLAS_LLM_MODEL: ${CODEATLAS_LLM_MODEL:-qwen3.5:9b}
+      CODEATLAS_ALLOWED_HOSTS: '["localhost","127.0.0.1"]'
+      CODEATLAS_API_TOKEN: ${CODEATLAS_API_TOKEN:-}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: [data:/data]
+    restart: unless-stopped
+
+  ollama:
+    profiles: [ollama]
+    image: ollama/ollama:latest
+    volumes: [ollama:/root/.ollama]
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]
+
+volumes: { qdrant: {}, data: {}, ollama: {} }

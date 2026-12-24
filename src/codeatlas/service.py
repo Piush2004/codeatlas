@@ -143,7 +143,7 @@ class Service:
         try:
             if local is None:
                 self._update(repo_id, status="cloning", progress=0.0)
-                path, sha = clone_repo(url, self.settings.repos_dir / repo_id)
+                path, sha = clone_repo(url, (self.settings.repos_dir / repo_id).resolve())
             else:
                 path, sha = local, "local"
             self._update(repo_id, status="chunking", sha=sha, path=str(path))
