@@ -6,7 +6,7 @@ from typing import Protocol
 
 from codeatlas.config import Settings
 
-MAX_RERANK_CHARS = 2000  # cross-encoders see ~512 tokens anyway; this keeps CPU time bounded
+MAX_RERANK_CHARS = 1500  # cross-encoders see ~512 tokens anyway; this keeps CPU time bounded
 
 
 class Reranker(Protocol):

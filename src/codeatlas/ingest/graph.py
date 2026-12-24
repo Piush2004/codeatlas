@@ -53,9 +53,12 @@ class CodeGraph:
         defs = [c for c in chunks if c.kind in ("function", "method", "class")]
         by_qual: dict[tuple[str, str], list[str]] = defaultdict(list)  # (path, qualname) -> ids (windows)
         by_name: dict[str, set[tuple[str, str]]] = defaultdict(set)
+        classes: set[tuple[str, str]] = set()
         for c in defs:
             by_qual[(c.path, c.qualname)].append(c.id)
             by_name[c.name].add((c.path, c.qualname))
+            if c.kind == "class":
+                classes.add((c.path, c.qualname))
 
         out: dict[str, list[str]] = {}
         for c in chunks:
@@ -66,6 +69,11 @@ class CodeGraph:
                 key = cls._resolve(c, call, by_name)
                 if key is None or key == (c.path, c.qualname):
                     continue
+                if key in classes:  # Thing(...) runs Thing.__init__ (or constructor), not the class docstring
+                    for ctor in ("__init__", "constructor"):
+                        if (key[0], f"{key[1]}.{ctor}") in by_qual:
+                            key = (key[0], f"{key[1]}.{ctor}")
+                            break
                 tid = by_qual[key][0]  # first window of the target symbol
                 if tid != c.id and tid not in targets:
                     targets.append(tid)
@@ -103,11 +111,16 @@ class CodeGraph:
     def callers(self, chunk_id: str) -> list[str]:
         return list(self.in_edges.get(chunk_id, []))
 
-    def neighbors(self, chunk_id: str, limit: int = 4) -> list[str]:
+    def neighbors(self, chunk_id: str, limit: int = 4, hub_limit: int | None = None) -> list[str]:
+        """Callees then callers. Hubs (called from more than hub_limit places, e.g. logging helpers) are skipped:
+        they are related to everything, so they explain nothing about this chunk."""
         out: list[str] = []
         for n in self.callees(chunk_id) + self.callers(chunk_id):
-            if n != chunk_id and n not in out:
-                out.append(n)
+            if n == chunk_id or n in out:
+                continue
+            if hub_limit is not None and len(self.in_edges.get(n, ())) > hub_limit:
+                continue
+            out.append(n)
         return out[:limit]
 
     def edges(self) -> list[tuple[str, str]]:

@@ -42,3 +42,34 @@ def test_rerank_reorders_by_reranker_score(store, fixture_chunks):
     hits, timings = r.retrieve("sample", "user name formatting", RetrievalConfig(graph=False, keep=3))
     assert hits[0].chunk.qualname == "retry" and hits[0].source == "rerank"
     assert "rerank_ms" in timings
+
+
+def test_test_files_are_ranked_below_source(store):
+    from codeatlas.models import Chunk
+
+    def mk(path, q, code):
+        return Chunk.create(repo="sample", path=path, lang="python", kind="function", name=q, qualname=q,
+                            start_line=1, end_line=3, code=code)
+
+    chunks = [mk("tests/test_opts.py", "test_missing", "missing required option error missing required"),
+              mk("src/core.py", "process_value", "raise missing required option"),
+              mk("src/other.py", "unrelated", "colour terminal output")]
+    r = _retriever(store, chunks)
+    cfg = RetrievalConfig(mode="bm25", rerank=False, graph=False, keep=3)
+    hits, _ = r.retrieve("sample", "missing required option", cfg)
+    assert hits[0].chunk.path == "src/core.py"
+    assert hits[-1].chunk.path == "tests/test_opts.py" or hits[1].chunk.path == "tests/test_opts.py"
+    hits, _ = r.retrieve("sample", "which test covers a missing required option", cfg)
+    assert hits[0].chunk.path == "tests/test_opts.py"  # asking about tests keeps them
+
+
+def test_graph_slots_go_to_best_reranked_neighbours(store, fixture_chunks):
+    class PreferTouch(FakeReranker):
+        def score(self, query, texts):
+            return [5.0 if "_touch" in t else (3.0 if ":: Store.put" in t else 0.0) for t in texts]
+
+    r = _retriever(store, fixture_chunks, PreferTouch())
+    cfg = RetrievalConfig(mode="bm25", rerank=True, graph=True, keep=3, graph_seeds=1, graph_extra=1)
+    hits, _ = r.retrieve("sample", "save a value under a normalized key put", cfg)
+    names = [h.chunk.qualname for h in hits]
+    assert "Store._touch" in names and "Store.put" in names

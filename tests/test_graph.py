@@ -69,3 +69,20 @@ def test_save_load_roundtrip(tmp_path):
     g2 = CodeGraph.load(tmp_path / "g.json")
     assert g2.edges() == g.edges() == [(a.id, b.id)]
     assert g2.neighbors(b.id, limit=5) == [a.id]
+
+
+def test_constructor_call_resolves_to_init():
+    caller = _mk("a.py", "make", calls=["Thing"])
+    cls = Chunk.create(repo="r", path="b.py", lang="python", kind="class", name="Thing", qualname="Thing",
+                       start_line=1, end_line=3, code="class Thing:")
+    init = _mk("b.py", "Thing.__init__", start=4)
+    g = CodeGraph.build([caller, cls, init])
+    assert g.callees(caller.id) == [init.id]
+
+
+def test_hub_functions_are_not_neighbours():
+    hub = _mk("u.py", "echo", start=1)
+    callers = [_mk(f"c{i}.py", f"f{i}", calls=["echo"]) for i in range(30)]
+    g = CodeGraph.build([hub, *callers])
+    assert g.neighbors(callers[0].id, limit=5, hub_limit=15) == []
+    assert g.neighbors(callers[0].id, limit=5, hub_limit=50) == [hub.id]
