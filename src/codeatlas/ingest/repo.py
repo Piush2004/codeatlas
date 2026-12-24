@@ -76,7 +76,8 @@ def clone_repo(url: str, dest: Path, timeout_s: int = 600) -> tuple[Path, str]:
     dest.parent.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
     proc = subprocess.run(
-        ["git", "clone", "--depth", "1", "--single-branch", "--", clean, str(dest)],
+        # core.symlinks=false: links in an untrusted repo are checked out as plain text files.
+        ["git", "-c", "core.symlinks=false", "clone", "--depth", "1", "--single-branch", "--", clean, str(dest)],
         capture_output=True, text=True, timeout=timeout_s, env=env,
     )
     if proc.returncode != 0:
@@ -87,8 +88,12 @@ def clone_repo(url: str, dest: Path, timeout_s: int = 600) -> tuple[Path, str]:
 
 
 def iter_source_files(root: Path, max_bytes: int = 500_000) -> Iterator[tuple[str, str, str]]:
-    """Yield (relpath with '/', language, text) for supported, non-vendored, UTF-8 source files."""
-    for dirpath, dirnames, filenames in os.walk(root):
+    """Yield (relpath with '/', language, text) for supported, non-vendored, UTF-8 source files.
+
+    The repo is untrusted: symlinks and anything resolving outside root are skipped, and reads are bounded.
+    """
+    root_real = root.resolve()
+    for dirpath, dirnames, filenames in os.walk(root):  # os.walk does not follow dir symlinks
         dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.startswith("."))
         for fn in sorted(filenames):
             lang = EXTENSIONS.get(Path(fn).suffix.lower())
@@ -97,10 +102,16 @@ def iter_source_files(root: Path, max_bytes: int = 500_000) -> Iterator[tuple[st
             full = Path(dirpath) / fn
             rel = full.relative_to(root).as_posix()
             try:
-                if full.stat().st_size > max_bytes:
+                st = full.lstat()
+                if not stat.S_ISREG(st.st_mode) or not full.resolve().is_relative_to(root_real):
+                    log.warning("skip %s: not a regular file inside the repo", rel)
+                    continue
+                with open(full, "rb") as fh:
+                    raw = fh.read(max_bytes + 1)
+                if len(raw) > max_bytes:
                     log.info("skip %s: larger than %d bytes", rel, max_bytes)
                     continue
-                text = full.read_text(encoding="utf-8")
+                text = raw.decode("utf-8")
             except UnicodeDecodeError:
                 log.warning("skip %s: not UTF-8", rel)
                 continue

@@ -23,6 +23,9 @@ MAX_LINES = 120
 WINDOW = 80
 OVERLAP = 20
 MIN_MODULE_LINES = 2  # non-blank lines needed for a leftover run to become a module chunk
+MAX_LINE_CHARS = 2000  # a longer line means generated/minified code: skip the file
+MAX_CHUNK_CHARS = 8000  # code text per chunk is cut here (line range is kept)
+MAX_CHUNKS_PER_FILE = 400
 
 
 @lru_cache
@@ -218,16 +221,20 @@ def _windows(start: int, end: int) -> list[tuple[int, int]]:
 
 def chunk_file(repo: str, path: str, lang: str, text: str) -> list[Chunk]:
     """Split one source file into chunks. Returns [] if the file can't be parsed."""
+    text = text.replace("\r\n", "\n")
     try:
         tree = _parser(lang).parse(text.encode("utf-8"))
     except Exception as exc:  # noqa: BLE001 - a bad file must never stop indexing
         log.warning("skip %s: parse failed: %s", path, exc)
         return []
-    root = tree.root_node
     lines = text.split("\n")
+    if any(len(ln) > MAX_LINE_CHARS for ln in lines):
+        log.info("skip %s: looks generated (line over %d chars)", path, MAX_LINE_CHARS)
+        return []
+    root = tree.root_node
     py = lang == "python"
     defs = _python_defs(root) if py else _js_defs(root)
-    imports = _python_imports(root) if py else _js_imports(root)
+    imports = tuple((_python_imports(root) if py else _js_imports(root))[:200])
 
     # Calls: a class header excludes its methods; everything else uses its own subtree.
     method_ids = {d.node.id for d in defs if d.kind == "method"}
@@ -242,10 +249,14 @@ def chunk_file(repo: str, path: str, lang: str, text: str) -> list[Chunk]:
         if e < s or not "".join(lines[s:e + 1]).strip():
             return
         for ws, we in _windows(s, e):
+            if len(chunks) >= MAX_CHUNKS_PER_FILE:
+                return
+            code = "\n".join(lines[ws:we + 1])
+            if len(code) > MAX_CHUNK_CHARS:
+                code = code[:MAX_CHUNK_CHARS] + "\n# … (truncated)"
             chunks.append(Chunk.create(
                 repo=repo, path=path, lang=lang, kind=kind, name=name, qualname=qualname,
-                start_line=ws + 1, end_line=we + 1, code="\n".join(lines[ws:we + 1]),
-                calls=calls, imports=imports,
+                start_line=ws + 1, end_line=we + 1, code=code, calls=calls[:100], imports=imports,
             ))
 
     for d in defs:

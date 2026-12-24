@@ -87,3 +87,37 @@ def test_normalize_repo_url(url, expected):
 def test_normalize_repo_url_rejects_unsafe_input(bad):
     with pytest.raises(ValueError):
         normalize_repo_url(bad)
+
+
+def test_symlinks_and_escaping_paths_are_skipped(tmp_path):
+    root = tmp_path / "repo"
+    root.mkdir()
+    (root / "ok.py").write_text("def ok():\n    return 1\n", encoding="utf-8")
+    secret = tmp_path / "secret.py"
+    secret.write_text("TOKEN = 'do-not-index'\n", encoding="utf-8")
+    try:
+        (root / "link.py").symlink_to(secret)
+    except OSError:
+        pytest.skip("symlinks not permitted on this machine")
+    assert [rel for rel, _, _ in iter_source_files(root)] == ["ok.py"]
+
+
+def test_read_is_bounded_by_max_bytes(tmp_path):
+    (tmp_path / "big.py").write_text("x = 1\n" * 200, encoding="utf-8")  # 1200 bytes
+    assert list(iter_source_files(tmp_path, max_bytes=1000)) == []
+    assert len(list(iter_source_files(tmp_path, max_bytes=2000))) == 1
+
+
+def test_generated_files_with_huge_lines_are_skipped():
+    text = "var a = [" + ",".join(["1"] * 3000) + "];\nfunction f() { return a; }\n"
+    assert chunk_file("s", "gen.js", "javascript", text) == []
+
+
+def test_chunk_code_and_count_are_capped():
+    from codeatlas.ingest import chunker
+
+    wide = "\n".join(f"    v{i} = '{'y' * 150}'" for i in range(110))
+    big = chunk_file("s", "wide.py", "python", f"def wide():\n{wide}\n")
+    assert all(len(c.code) <= chunker.MAX_CHUNK_CHARS + 20 for c in big)
+    many = "\n\n".join(f"def f{i}():\n    return {i}" for i in range(chunker.MAX_CHUNKS_PER_FILE + 50))
+    assert len(chunk_file("s", "many.py", "python", many)) == chunker.MAX_CHUNKS_PER_FILE
