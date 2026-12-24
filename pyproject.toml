@@ -28,7 +28,8 @@ codeatlas = "codeatlas.cli:app"
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 110
+line-length = 120
+extend-exclude = ["tests/fixtures"]
 target-version = "py312"
 
 [tool.ruff.lint]
