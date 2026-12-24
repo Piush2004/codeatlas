@@ -1,0 +1,590 @@
+[
+  {
+    "qid": "s000",
+    "question": "How can I instruct the request builder to completely overwrite an inherited configuration setting instead of merging it with existing values?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/utils/merge.ts",
+        "start_line": 53,
+        "end_line": 61
+      }
+    ]
+  },
+  {
+    "qid": "s001",
+    "question": "How do I safely terminate the underlying data stream of a request or response object that is no longer needed, without waiting for potential errors if the stream has already been consumed or locked?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/utils/body.ts",
+        "start_line": 16,
+        "end_line": 21
+      }
+    ]
+  },
+  {
+    "qid": "s002",
+    "question": "How can I determine if a caught exception was specifically caused by an issue within the HTTP request lifecycle rather than a schema validation failure?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/utils/type-guards.ts",
+        "start_line": 36,
+        "end_line": 39
+      }
+    ]
+  },
+  {
+    "qid": "s003",
+    "question": "How can I retrieve a complete list of all configuration settings, ensuring that specific internal categories like headers and hooks are always included even if they aren't normally visible in a standard listing?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/utils/merge.ts",
+        "start_line": 335,
+        "end_line": 345
+      }
+    ]
+  },
+  {
+    "qid": "s004",
+    "question": "How do I safely merge a new list of hooks with the existing ones while ensuring that missing keys retain their defaults and invalid entries are rejected?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/utils/merge.ts",
+        "start_line": 198,
+        "end_line": 213
+      }
+    ]
+  },
+  {
+    "qid": "s005",
+    "question": "How does the system handle sending a network request while managing retries, timeouts, and memory usage for large uploads?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 1203,
+        "end_line": 1262
+      }
+    ]
+  },
+  {
+    "qid": "s006",
+    "question": "How can I create a completely independent copy of an object or array that recursively duplicates all nested structures while preventing infinite loops caused by circular references?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/utils/merge.ts",
+        "start_line": 129,
+        "end_line": 167
+      }
+    ]
+  },
+  {
+    "qid": "s007",
+    "question": "How can I safely extract the raw, unmodified stream of data from a network response without triggering errors related to locked resources or already-consumed bodies?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/utils/body.ts",
+        "start_line": 170,
+        "end_line": 177
+      }
+    ]
+  },
+  {
+    "qid": "s008",
+    "question": "How can I apply a transformation function to specific items within a mixed collection of objects or arrays while ensuring that the original data remains unchanged if any modifications are made?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/utils/merge.ts",
+        "start_line": 235,
+        "end_line": 247
+      }
+    ]
+  },
+  {
+    "qid": "s009",
+    "question": "How does the system handle a network request from initiation through potential retries and error handling to finally return a successful result or an error?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 618,
+        "end_line": 686
+      }
+    ]
+  },
+  {
+    "qid": "s010",
+    "question": "How does the system ensure that JSON responses are automatically parsed and cached so they can be accessed as objects rather than raw text, while also preventing duplicate decoration on cloned responses?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 780,
+        "end_line": 795
+      }
+    ]
+  },
+  {
+    "qid": "s011",
+    "question": "How can I execute a network request that automatically cancels itself and stops waiting if it takes longer than a specified amount of time?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/utils/timeout.ts",
+        "start_line": 11,
+        "end_line": 46
+      }
+    ]
+  },
+  {
+    "qid": "s012",
+    "question": "How does the system process and validate a string-based request path when it is combined with a base URL or a prefix?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 274,
+        "end_line": 298
+      }
+    ]
+  },
+  {
+    "qid": "s013",
+    "question": "How much time is left before the current deadline expires?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 1270,
+        "end_line": 1272
+      }
+    ]
+  },
+  {
+    "qid": "s014",
+    "question": "How can I execute a task that automatically stops if it takes too long or if an external cancellation signal is received?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 70,
+        "end_line": 110
+      }
+    ]
+  },
+  {
+    "qid": "s015",
+    "question": "How does the system handle parsing incoming text data when a custom parser is configured versus when it falls back to the standard approach?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 990,
+        "end_line": 993
+      }
+    ]
+  },
+  {
+    "qid": "s016",
+    "question": "What happens when an initial request fails and the system needs to attempt it again?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 1102,
+        "end_line": 1108
+      }
+    ]
+  },
+  {
+    "qid": "s017",
+    "question": "How can I determine if a given value is marked for replacement and extract its actual content?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/utils/merge.ts",
+        "start_line": 20,
+        "end_line": 29
+      }
+    ]
+  },
+  {
+    "qid": "s018",
+    "question": "What happens to a resource or response body if an asynchronous operation completes successfully?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 120,
+        "end_line": 122
+      }
+    ]
+  },
+  {
+    "qid": "s019",
+    "question": "How can I determine the appropriate wait time before retrying a failed request based on various rate-limit headers?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/retry-timing.ts",
+        "start_line": 25,
+        "end_line": 41
+      }
+    ]
+  },
+  {
+    "qid": "s020",
+    "question": "How long should the system wait before attempting the next retry?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 688,
+        "end_line": 709
+      }
+    ]
+  },
+  {
+    "qid": "s021",
+    "question": "How do I combine multiple configuration objects into a single result while ensuring that only valid, non-array objects are accepted?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/utils/merge.ts",
+        "start_line": 63,
+        "end_line": 71
+      }
+    ]
+  },
+  {
+    "qid": "s022",
+    "question": "How can I pause the execution of my program for a specific amount of time while also ensuring it stops immediately if an external cancellation signal is received?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/utils/delay.ts",
+        "start_line": 9,
+        "end_line": 29
+      }
+    ]
+  },
+  {
+    "qid": "s023",
+    "question": "How large will the final request payload be given a specific set of input data?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/utils/body.ts",
+        "start_line": 32,
+        "end_line": 79
+      }
+    ]
+  },
+  {
+    "qid": "s024",
+    "question": "How does the system finalize and return a response object after processing search parameters, managing multiple cancellation signals, and optionally resolving placeholder markers in root-level data?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/utils/merge.ts",
+        "start_line": 468,
+        "end_line": 496
+      }
+    ]
+  },
+  {
+    "qid": "s025",
+    "question": "How do I retrieve a version of the current configuration that contains only the standard request parameters, excluding any custom or framework-specific settings?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 1294,
+        "end_line": 1311
+      }
+    ]
+  },
+  {
+    "qid": "s026",
+    "question": "How does the system prepare a request configuration to ensure that internal state changes made during initialization do not accidentally affect other requests?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 340,
+        "end_line": 355
+      }
+    ]
+  },
+  {
+    "qid": "s027",
+    "question": "When a request fails, how do you determine the appropriate amount of time to wait before attempting to send it again?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 711,
+        "end_line": 778
+      }
+    ]
+  },
+  {
+    "qid": "s028",
+    "question": "How can I create a new object or array that contains the same data as an existing one without creating deep copies of nested structures?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/utils/merge.ts",
+        "start_line": 100,
+        "end_line": 122
+      }
+    ]
+  },
+  {
+    "qid": "s029",
+    "question": "How long do I need to wait for the current operation to complete, considering both my configured limit and how much time is left before a hard deadline?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 887,
+        "end_line": 895
+      }
+    ]
+  },
+  {
+    "qid": "s030",
+    "question": "How do I ensure that a piece of data conforms to a specific structural definition before processing it further?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 357,
+        "end_line": 374
+      }
+    ]
+  },
+  {
+    "qid": "s031",
+    "question": "How do I initialize a new request with specific input data and configuration options?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 486,
+        "end_line": 565
+      }
+    ]
+  },
+  {
+    "qid": "m032",
+    "question": "How does the system handle a request that returns a compressed file when you want to track exactly how many bytes have been downloaded versus how much remains?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 618,
+        "end_line": 686
+      },
+      {
+        "path": "source/utils/body.ts",
+        "start_line": 203,
+        "end_line": 217
+      }
+    ]
+  },
+  {
+    "qid": "m033",
+    "question": "When a system is configured to retry failed network requests, how does the logic for calculating the time limit for each attempt ensure that the total time spent across all attempts never exceeds the maximum allowed duration?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 1203,
+        "end_line": 1262
+      },
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 887,
+        "end_line": 895
+      }
+    ]
+  },
+  {
+    "qid": "m034",
+    "question": "When a request fails, how does the system decide whether to wait before trying again, and under what conditions does it stop retrying entirely?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 1110,
+        "end_line": 1201
+      },
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 1102,
+        "end_line": 1108
+      }
+    ]
+  },
+  {
+    "qid": "m035",
+    "question": "How does the system handle a request where the user provides a relative path string and a base URL, specifically regarding how it constructs the final URL and whether it validates the protocol format?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 546,
+        "end_line": 616
+      },
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 274,
+        "end_line": 298
+      }
+    ]
+  },
+  {
+    "qid": "m036",
+    "question": "How does the system handle a situation where a hook intercepts the request flow and returns a custom response before any actual network fetch occurs?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 377,
+        "end_line": 464
+      },
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 618,
+        "end_line": 686
+      }
+    ]
+  },
+  {
+    "qid": "m037",
+    "question": "How does the system prevent excessive memory usage when retrying large file uploads if a network error occurs during the initial attempt?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 1102,
+        "end_line": 1108
+      },
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 1203,
+        "end_line": 1262
+      }
+    ]
+  },
+  {
+    "qid": "m038",
+    "question": "How does the system determine whether to immediately stop a request due to exceeding its time limit based on the current moment and the originally set deadline?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 1020,
+        "end_line": 1024
+      },
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 1270,
+        "end_line": 1272
+      }
+    ]
+  },
+  {
+    "qid": "m039",
+    "question": "How does the system ensure that a custom hook processing step stops running and releases its network resources if it takes too long to complete?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 1050,
+        "end_line": 1100
+      },
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 943,
+        "end_line": 987
+      }
+    ]
+  },
+  {
+    "qid": "m040",
+    "question": "When constructing a final configuration object that includes specific search parameters and signal handling logic, how does the process of resolving placeholder markers in the resulting data depend on whether certain special keys like headers or hooks are explicitly present in the provided options versus being automatically included?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "source/utils/merge.ts",
+        "start_line": 468,
+        "end_line": 496
+      },
+      {
+        "path": "source/utils/merge.ts",
+        "start_line": 335,
+        "end_line": 345
+      }
+    ]
+  },
+  {
+    "qid": "m041",
+    "question": "How does a system handle converting various text formats representing dates and times into a single numerical value when the input contains an invalid month, a time component exceeding normal limits, or a leap second?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "source/core/retry-timing.ts",
+        "start_line": 80,
+        "end_line": 141
+      },
+      {
+        "path": "source/core/retry-timing.ts",
+        "start_line": 43,
+        "end_line": 76
+      }
+    ]
+  },
+  {
+    "qid": "m042",
+    "question": "What happens to a data fetch operation if the system is configured with a specific time limit and there is no remaining time left for the request to complete?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 899,
+        "end_line": 940
+      },
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 887,
+        "end_line": 895
+      }
+    ]
+  },
+  {
+    "qid": "m043",
+    "question": "What happens to the data payload of a network request or response if an operation completes successfully but the overall time limit is reached before that data can be fully processed?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 943,
+        "end_line": 987
+      },
+      {
+        "path": "source/core/Ky.ts",
+        "start_line": 113,
+        "end_line": 117
+      }
+    ]
+  }
+]

@@ -1,0 +1,1571 @@
+{
+  "repo_id": "sindresorhus__ky",
+  "repo_url": "https://github.com/sindresorhus/ky",
+  "sha": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+  "generated_at": "2026-12-24T10:35:37+00:00",
+  "models": {
+    "dense": "jinaai/jina-embeddings-v2-base-code",
+    "sparse": "Qdrant/bm25",
+    "rerank": "jinaai/jina-reranker-v1-turbo-en",
+    "llm": "qwen3.5:9b"
+  },
+  "n_items": 58,
+  "n_chunks": 843,
+  "configs": [
+    {
+      "name": "bm25",
+      "config": {
+        "mode": "bm25",
+        "rerank": false,
+        "rerank_fuse": true,
+        "graph": false,
+        "candidates": 30,
+        "keep": 8,
+        "graph_seeds": 3,
+        "graph_extra": 3,
+        "graph_pool": 6,
+        "hub_limit": 15,
+        "prefer_source": true
+      },
+      "metrics": {
+        "single": {
+          "n": 32,
+          "recall@1": 0.1562,
+          "recall@5": 0.3438,
+          "recall@8": 0.3438,
+          "mrr@8": 0.213,
+          "all_gold@8": 0.3438
+        },
+        "multi": {
+          "n": 12,
+          "recall@1": 0.125,
+          "recall@5": 0.2917,
+          "recall@8": 0.2917,
+          "mrr@8": 0.3458,
+          "all_gold@8": 0.0
+        },
+        "manual": {
+          "n": 14,
+          "recall@1": 0.0714,
+          "recall@5": 0.3571,
+          "recall@8": 0.3571,
+          "mrr@8": 0.1845,
+          "all_gold@8": 0.3571
+        },
+        "all": {
+          "n": 58,
+          "recall@1": 0.1293,
+          "recall@5": 0.3362,
+          "recall@8": 0.3362,
+          "mrr@8": 0.2336,
+          "all_gold@8": 0.2759
+        }
+      },
+      "latency_ms": {
+        "p50": 6.4,
+        "p95": 11.3
+      }
+    },
+    {
+      "name": "dense",
+      "config": {
+        "mode": "dense",
+        "rerank": false,
+        "rerank_fuse": true,
+        "graph": false,
+        "candidates": 30,
+        "keep": 8,
+        "graph_seeds": 3,
+        "graph_extra": 3,
+        "graph_pool": 6,
+        "hub_limit": 15,
+        "prefer_source": true
+      },
+      "metrics": {
+        "single": {
+          "n": 32,
+          "recall@1": 0.4688,
+          "recall@5": 0.625,
+          "recall@8": 0.625,
+          "mrr@8": 0.526,
+          "all_gold@8": 0.625
+        },
+        "multi": {
+          "n": 12,
+          "recall@1": 0.1667,
+          "recall@5": 0.2083,
+          "recall@8": 0.25,
+          "mrr@8": 0.3472,
+          "all_gold@8": 0.0833
+        },
+        "manual": {
+          "n": 14,
+          "recall@1": 0.6429,
+          "recall@5": 0.7857,
+          "recall@8": 0.7857,
+          "mrr@8": 0.7143,
+          "all_gold@8": 0.7857
+        },
+        "all": {
+          "n": 58,
+          "recall@1": 0.4483,
+          "recall@5": 0.5776,
+          "recall@8": 0.5862,
+          "mrr@8": 0.5345,
+          "all_gold@8": 0.5517
+        }
+      },
+      "latency_ms": {
+        "p50": 46.5,
+        "p95": 71.8
+      }
+    },
+    {
+      "name": "hybrid",
+      "config": {
+        "mode": "hybrid",
+        "rerank": false,
+        "rerank_fuse": true,
+        "graph": false,
+        "candidates": 30,
+        "keep": 8,
+        "graph_seeds": 3,
+        "graph_extra": 3,
+        "graph_pool": 6,
+        "hub_limit": 15,
+        "prefer_source": true
+      },
+      "metrics": {
+        "single": {
+          "n": 32,
+          "recall@1": 0.4375,
+          "recall@5": 0.625,
+          "recall@8": 0.6875,
+          "mrr@8": 0.5323,
+          "all_gold@8": 0.6875
+        },
+        "multi": {
+          "n": 12,
+          "recall@1": 0.0833,
+          "recall@5": 0.25,
+          "recall@8": 0.25,
+          "mrr@8": 0.2778,
+          "all_gold@8": 0.0833
+        },
+        "manual": {
+          "n": 14,
+          "recall@1": 0.5714,
+          "recall@5": 0.7857,
+          "recall@8": 0.7857,
+          "mrr@8": 0.6488,
+          "all_gold@8": 0.7857
+        },
+        "all": {
+          "n": 58,
+          "recall@1": 0.3966,
+          "recall@5": 0.5862,
+          "recall@8": 0.6207,
+          "mrr@8": 0.5078,
+          "all_gold@8": 0.5862
+        }
+      },
+      "latency_ms": {
+        "p50": 59.2,
+        "p95": 93.7
+      }
+    },
+    {
+      "name": "hybrid+rerank",
+      "config": {
+        "mode": "hybrid",
+        "rerank": true,
+        "rerank_fuse": false,
+        "graph": false,
+        "candidates": 30,
+        "keep": 8,
+        "graph_seeds": 3,
+        "graph_extra": 3,
+        "graph_pool": 6,
+        "hub_limit": 15,
+        "prefer_source": true
+      },
+      "metrics": {
+        "single": {
+          "n": 32,
+          "recall@1": 0.2812,
+          "recall@5": 0.5312,
+          "recall@8": 0.6562,
+          "mrr@8": 0.3956,
+          "all_gold@8": 0.6562
+        },
+        "multi": {
+          "n": 12,
+          "recall@1": 0.25,
+          "recall@5": 0.5417,
+          "recall@8": 0.625,
+          "mrr@8": 0.6147,
+          "all_gold@8": 0.3333
+        },
+        "manual": {
+          "n": 14,
+          "recall@1": 0.4286,
+          "recall@5": 0.6429,
+          "recall@8": 0.7857,
+          "mrr@8": 0.5323,
+          "all_gold@8": 0.7857
+        },
+        "all": {
+          "n": 58,
+          "recall@1": 0.3103,
+          "recall@5": 0.5603,
+          "recall@8": 0.681,
+          "mrr@8": 0.4739,
+          "all_gold@8": 0.6207
+        }
+      },
+      "latency_ms": {
+        "p50": 2939.7,
+        "p95": 3560.2
+      }
+    },
+    {
+      "name": "hybrid+rerank-fuse",
+      "config": {
+        "mode": "hybrid",
+        "rerank": true,
+        "rerank_fuse": true,
+        "graph": false,
+        "candidates": 30,
+        "keep": 8,
+        "graph_seeds": 3,
+        "graph_extra": 3,
+        "graph_pool": 6,
+        "hub_limit": 15,
+        "prefer_source": true
+      },
+      "metrics": {
+        "single": {
+          "n": 32,
+          "recall@1": 0.5,
+          "recall@5": 0.7188,
+          "recall@8": 0.7812,
+          "mrr@8": 0.5771,
+          "all_gold@8": 0.7812
+        },
+        "multi": {
+          "n": 12,
+          "recall@1": 0.2083,
+          "recall@5": 0.4583,
+          "recall@8": 0.625,
+          "mrr@8": 0.5774,
+          "all_gold@8": 0.3333
+        },
+        "manual": {
+          "n": 14,
+          "recall@1": 0.5714,
+          "recall@5": 0.8571,
+          "recall@8": 0.8571,
+          "mrr@8": 0.6595,
+          "all_gold@8": 0.8571
+        },
+        "all": {
+          "n": 58,
+          "recall@1": 0.4569,
+          "recall@5": 0.6983,
+          "recall@8": 0.7672,
+          "mrr@8": 0.5971,
+          "all_gold@8": 0.7069
+        }
+      },
+      "latency_ms": {
+        "p50": 2951.3,
+        "p95": 3391.9
+      }
+    },
+    {
+      "name": "hybrid+rerank-fuse+graph",
+      "config": {
+        "mode": "hybrid",
+        "rerank": true,
+        "rerank_fuse": true,
+        "graph": true,
+        "candidates": 30,
+        "keep": 8,
+        "graph_seeds": 3,
+        "graph_extra": 3,
+        "graph_pool": 6,
+        "hub_limit": 15,
+        "prefer_source": true
+      },
+      "metrics": {
+        "single": {
+          "n": 32,
+          "recall@1": 0.5,
+          "recall@5": 0.7188,
+          "recall@8": 0.75,
+          "mrr@8": 0.5732,
+          "all_gold@8": 0.75
+        },
+        "multi": {
+          "n": 12,
+          "recall@1": 0.2083,
+          "recall@5": 0.4583,
+          "recall@8": 0.5417,
+          "mrr@8": 0.5417,
+          "all_gold@8": 0.4167
+        },
+        "manual": {
+          "n": 14,
+          "recall@1": 0.5714,
+          "recall@5": 0.8571,
+          "recall@8": 0.8571,
+          "mrr@8": 0.6595,
+          "all_gold@8": 0.8571
+        },
+        "all": {
+          "n": 58,
+          "recall@1": 0.4569,
+          "recall@5": 0.6983,
+          "recall@8": 0.7328,
+          "mrr@8": 0.5875,
+          "all_gold@8": 0.7069
+        }
+      },
+      "latency_ms": {
+        "p50": 3195.7,
+        "p95": 3765.2
+      }
+    }
+  ],
+  "items": [
+    {
+      "qid": "s000",
+      "question": "How can I instruct the request builder to completely overwrite an inherited configuration setting instead of merging it with existing values?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/utils/merge.ts",
+          "start_line": 53,
+          "end_line": 61
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s001",
+      "question": "How do I safely terminate the underlying data stream of a request or response object that is no longer needed, without waiting for potential errors if the stream has already been consumed or locked?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/utils/body.ts",
+          "start_line": 16,
+          "end_line": 21
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s002",
+      "question": "How can I determine if a caught exception was specifically caused by an issue within the HTTP request lifecycle rather than a schema validation failure?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/utils/type-guards.ts",
+          "start_line": 36,
+          "end_line": 39
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s003",
+      "question": "How can I retrieve a complete list of all configuration settings, ensuring that specific internal categories like headers and hooks are always included even if they aren't normally visible in a standard listing?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/utils/merge.ts",
+          "start_line": 335,
+          "end_line": 345
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 2,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s004",
+      "question": "How do I safely merge a new list of hooks with the existing ones while ensuring that missing keys retain their defaults and invalid entries are rejected?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/utils/merge.ts",
+          "start_line": 198,
+          "end_line": 213
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s005",
+      "question": "How does the system handle sending a network request while managing retries, timeouts, and memory usage for large uploads?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1203,
+          "end_line": 1262
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": null,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s006",
+      "question": "How can I create a completely independent copy of an object or array that recursively duplicates all nested structures while preventing infinite loops caused by circular references?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/utils/merge.ts",
+          "start_line": 129,
+          "end_line": 167
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": 4,
+        "hybrid+rerank-fuse+graph": 4
+      }
+    },
+    {
+      "qid": "s007",
+      "question": "How can I safely extract the raw, unmodified stream of data from a network response without triggering errors related to locked resources or already-consumed bodies?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/utils/body.ts",
+          "start_line": 170,
+          "end_line": 177
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 3,
+        "hybrid": 6,
+        "hybrid+rerank": 5,
+        "hybrid+rerank-fuse": 5,
+        "hybrid+rerank-fuse+graph": 5
+      }
+    },
+    {
+      "qid": "s008",
+      "question": "How can I apply a transformation function to specific items within a mixed collection of objects or arrays while ensuring that the original data remains unchanged if any modifications are made?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/utils/merge.ts",
+          "start_line": 235,
+          "end_line": 247
+        }
+      ],
+      "ranks": {
+        "bm25": 5,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s009",
+      "question": "How does the system handle a network request from initiation through potential retries and error handling to finally return a successful result or an error?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 618,
+          "end_line": 686
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s010",
+      "question": "How does the system ensure that JSON responses are automatically parsed and cached so they can be accessed as objects rather than raw text, while also preventing duplicate decoration on cloned responses?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 780,
+          "end_line": 795
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s011",
+      "question": "How can I execute a network request that automatically cancels itself and stops waiting if it takes longer than a specified amount of time?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/utils/timeout.ts",
+          "start_line": 11,
+          "end_line": 46
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 2,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s012",
+      "question": "How does the system process and validate a string-based request path when it is combined with a base URL or a prefix?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 274,
+          "end_line": 298
+        }
+      ],
+      "ranks": {
+        "bm25": 3,
+        "dense": 1,
+        "hybrid": 2,
+        "hybrid+rerank": 2,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s013",
+      "question": "How much time is left before the current deadline expires?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1270,
+          "end_line": 1272
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s014",
+      "question": "How can I execute a task that automatically stops if it takes too long or if an external cancellation signal is received?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 70,
+          "end_line": 110
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": 4,
+        "hybrid+rerank-fuse+graph": 4
+      }
+    },
+    {
+      "qid": "s015",
+      "question": "How does the system handle parsing incoming text data when a custom parser is configured versus when it falls back to the standard approach?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 990,
+          "end_line": 993
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s016",
+      "question": "What happens when an initial request fails and the system needs to attempt it again?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1102,
+          "end_line": 1108
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s017",
+      "question": "How can I determine if a given value is marked for replacement and extract its actual content?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/utils/merge.ts",
+          "start_line": 20,
+          "end_line": 29
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 8,
+        "hybrid+rerank-fuse": 4,
+        "hybrid+rerank-fuse+graph": 4
+      }
+    },
+    {
+      "qid": "s018",
+      "question": "What happens to a resource or response body if an asynchronous operation completes successfully?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 120,
+          "end_line": 122
+        }
+      ],
+      "ranks": {
+        "bm25": 5,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 6,
+        "hybrid+rerank-fuse": 7,
+        "hybrid+rerank-fuse+graph": 7
+      }
+    },
+    {
+      "qid": "s019",
+      "question": "How can I determine the appropriate wait time before retrying a failed request based on various rate-limit headers?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/retry-timing.ts",
+          "start_line": 25,
+          "end_line": 41
+        }
+      ],
+      "ranks": {
+        "bm25": 2,
+        "dense": null,
+        "hybrid": 2,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "s020",
+      "question": "How long should the system wait before attempting the next retry?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 688,
+          "end_line": 709
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 2,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s021",
+      "question": "How do I combine multiple configuration objects into a single result while ensuring that only valid, non-array objects are accepted?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/utils/merge.ts",
+          "start_line": 63,
+          "end_line": 71
+        }
+      ],
+      "ranks": {
+        "bm25": 4,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s022",
+      "question": "How can I pause the execution of my program for a specific amount of time while also ensuring it stops immediately if an external cancellation signal is received?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/utils/delay.ts",
+          "start_line": 9,
+          "end_line": 29
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s023",
+      "question": "How large will the final request payload be given a specific set of input data?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/utils/body.ts",
+          "start_line": 32,
+          "end_line": 79
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 6,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s024",
+      "question": "How does the system finalize and return a response object after processing search parameters, managing multiple cancellation signals, and optionally resolving placeholder markers in root-level data?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/utils/merge.ts",
+          "start_line": 468,
+          "end_line": 496
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": null,
+        "hybrid": 2,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s025",
+      "question": "How do I retrieve a version of the current configuration that contains only the standard request parameters, excluding any custom or framework-specific settings?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1294,
+          "end_line": 1311
+        }
+      ],
+      "ranks": {
+        "bm25": 3,
+        "dense": 2,
+        "hybrid": 2,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s026",
+      "question": "How does the system prepare a request configuration to ensure that internal state changes made during initialization do not accidentally affect other requests?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 340,
+          "end_line": 355
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s027",
+      "question": "When a request fails, how do you determine the appropriate amount of time to wait before attempting to send it again?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 711,
+          "end_line": 778
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s028",
+      "question": "How can I create a new object or array that contains the same data as an existing one without creating deep copies of nested structures?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/utils/merge.ts",
+          "start_line": 100,
+          "end_line": 122
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 3,
+        "hybrid": 5,
+        "hybrid+rerank": 6,
+        "hybrid+rerank-fuse": 4,
+        "hybrid+rerank-fuse+graph": 4
+      }
+    },
+    {
+      "qid": "s029",
+      "question": "How long do I need to wait for the current operation to complete, considering both my configured limit and how much time is left before a hard deadline?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 887,
+          "end_line": 895
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 3,
+        "hybrid": null,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "s030",
+      "question": "How do I ensure that a piece of data conforms to a specific structural definition before processing it further?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 357,
+          "end_line": 374
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 3,
+        "hybrid": 6,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": 8,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s031",
+      "question": "How do I initialize a new request with specific input data and configuration options?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 486,
+          "end_line": 565
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "m032",
+      "question": "How does the system handle a request that returns a compressed file when you want to track exactly how many bytes have been downloaded versus how much remains?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 618,
+          "end_line": 686
+        },
+        {
+          "path": "source/utils/body.ts",
+          "start_line": 203,
+          "end_line": 217
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": null,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "m033",
+      "question": "When a system is configured to retry failed network requests, how does the logic for calculating the time limit for each attempt ensure that the total time spent across all attempts never exceeds the maximum allowed duration?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1203,
+          "end_line": 1262
+        },
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 887,
+          "end_line": 895
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "m034",
+      "question": "When a request fails, how does the system decide whether to wait before trying again, and under what conditions does it stop retrying entirely?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1110,
+          "end_line": 1201
+        },
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1102,
+          "end_line": 1108
+        }
+      ],
+      "ranks": {
+        "bm25": 4,
+        "dense": 1,
+        "hybrid": 3,
+        "hybrid+rerank": 2,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "m035",
+      "question": "How does the system handle a request where the user provides a relative path string and a base URL, specifically regarding how it constructs the final URL and whether it validates the protocol format?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 546,
+          "end_line": 616
+        },
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 274,
+          "end_line": 298
+        }
+      ],
+      "ranks": {
+        "bm25": 5,
+        "dense": 1,
+        "hybrid": 2,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "m036",
+      "question": "How does the system handle a situation where a hook intercepts the request flow and returns a custom response before any actual network fetch occurs?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 377,
+          "end_line": 464
+        },
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 618,
+          "end_line": 686
+        }
+      ],
+      "ranks": {
+        "bm25": 2,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "m037",
+      "question": "How does the system prevent excessive memory usage when retrying large file uploads if a network error occurs during the initial attempt?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1102,
+          "end_line": 1108
+        },
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1203,
+          "end_line": 1262
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": null,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "m038",
+      "question": "How does the system determine whether to immediately stop a request due to exceeding its time limit based on the current moment and the originally set deadline?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1020,
+          "end_line": 1024
+        },
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1270,
+          "end_line": 1272
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "m039",
+      "question": "How does the system ensure that a custom hook processing step stops running and releases its network resources if it takes too long to complete?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1050,
+          "end_line": 1100
+        },
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 943,
+          "end_line": 987
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 5,
+        "hybrid+rerank-fuse": 7,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "m040",
+      "question": "When constructing a final configuration object that includes specific search parameters and signal handling logic, how does the process of resolving placeholder markers in the resulting data depend on whether certain special keys like headers or hooks are explicitly present in the provided options versus being automatically included?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "source/utils/merge.ts",
+          "start_line": 468,
+          "end_line": 496
+        },
+        {
+          "path": "source/utils/merge.ts",
+          "start_line": 335,
+          "end_line": 345
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 6,
+        "hybrid": 2,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "m041",
+      "question": "How does a system handle converting various text formats representing dates and times into a single numerical value when the input contains an invalid month, a time component exceeding normal limits, or a leap second?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "source/core/retry-timing.ts",
+          "start_line": 80,
+          "end_line": 141
+        },
+        {
+          "path": "source/core/retry-timing.ts",
+          "start_line": 43,
+          "end_line": 76
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "m042",
+      "question": "What happens to a data fetch operation if the system is configured with a specific time limit and there is no remaining time left for the request to complete?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 899,
+          "end_line": 940
+        },
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 887,
+          "end_line": 895
+        }
+      ],
+      "ranks": {
+        "bm25": 5,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 7,
+        "hybrid+rerank-fuse": 7,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "m043",
+      "question": "What happens to the data payload of a network request or response if an operation completes successfully but the overall time limit is reached before that data can be fully processed?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 943,
+          "end_line": 987
+        },
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 113,
+          "end_line": 117
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 5,
+        "hybrid+rerank-fuse": 7,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "h000",
+      "question": "How long does the client wait before retrying a failed request?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 711,
+          "end_line": 778
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "h001",
+      "question": "How is a Retry-After or rate limit header turned into a delay?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "source/core/retry-timing.ts",
+          "start_line": 143,
+          "end_line": 165
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 7,
+        "hybrid+rerank-fuse": 5,
+        "hybrid+rerank-fuse+graph": 5
+      }
+    },
+    {
+      "qid": "h002",
+      "question": "When an error happens, how does the client decide whether to retry the request?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1110,
+          "end_line": 1201
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 2,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "h003",
+      "question": "How is a request raced against the timeout?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 943,
+          "end_line": 987
+        }
+      ],
+      "ranks": {
+        "bm25": 2,
+        "dense": null,
+        "hybrid": 3,
+        "hybrid+rerank": 7,
+        "hybrid+rerank-fuse": 3,
+        "hybrid+rerank-fuse+graph": 3
+      }
+    },
+    {
+      "qid": "h004",
+      "question": "How are the hooks that run before each request executed?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1026,
+          "end_line": 1048
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "h005",
+      "question": "How are after-response hooks applied, and can they replace the response?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1050,
+          "end_line": 1100
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": null,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "h006",
+      "question": "How are search parameters added to the request URL?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 308,
+          "end_line": 337
+        }
+      ],
+      "ranks": {
+        "bm25": 4,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "h007",
+      "question": "How is a relative input resolved against the prefix URL?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 274,
+          "end_line": 298
+        }
+      ],
+      "ranks": {
+        "bm25": 3,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "h008",
+      "question": "How does the client decide whether a response status should throw an error?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1002,
+          "end_line": 1013
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "h009",
+      "question": "How is the response body checked against a validation schema?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 357,
+          "end_line": 374
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 2,
+        "hybrid": 4,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": 5,
+        "hybrid+rerank-fuse+graph": 5
+      }
+    },
+    {
+      "qid": "h010",
+      "question": "How is the timeout option validated?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 230,
+          "end_line": 243
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "h011",
+      "question": "How is a new client instance created with extended defaults?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "source/index.ts",
+          "start_line": 33,
+          "end_line": 56
+        }
+      ],
+      "ranks": {
+        "bm25": 2,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "h012",
+      "question": "How does the client detect whether a response is JSON from its content type?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 141,
+          "end_line": 161
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 2,
+        "hybrid": 2,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "h013",
+      "question": "How is the actual network call made, including the response size limit?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "source/core/Ky.ts",
+          "start_line": 1203,
+          "end_line": 1262
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    }
+  ],
+  "answers": {
+    "config": "hybrid+rerank-fuse+graph",
+    "n": 15,
+    "answered_rate": 1.0,
+    "cited_rate": 0.7333,
+    "citation_precision": 0.3364,
+    "cites_gold_rate": 0.5333,
+    "off_topic_abstention": 0.875
+  }
+}

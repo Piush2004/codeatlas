@@ -1,0 +1,2061 @@
+{
+  "repo_id": "pallets__click",
+  "repo_url": "https://github.com/pallets/click",
+  "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+  "generated_at": "2026-12-24T10:23:32+00:00",
+  "models": {
+    "dense": "jinaai/jina-embeddings-v2-base-code",
+    "sparse": "Qdrant/bm25",
+    "rerank": "jinaai/jina-reranker-v1-turbo-en",
+    "llm": "qwen3.5:9b"
+  },
+  "n_items": 80,
+  "n_chunks": 1515,
+  "configs": [
+    {
+      "name": "bm25",
+      "config": {
+        "mode": "bm25",
+        "rerank": false,
+        "rerank_fuse": true,
+        "graph": false,
+        "candidates": 30,
+        "keep": 8,
+        "graph_seeds": 3,
+        "graph_extra": 3,
+        "graph_pool": 6,
+        "hub_limit": 15,
+        "prefer_source": true
+      },
+      "metrics": {
+        "single": {
+          "n": 40,
+          "recall@1": 0.175,
+          "recall@5": 0.375,
+          "recall@8": 0.45,
+          "mrr@8": 0.2467,
+          "all_gold@8": 0.45
+        },
+        "multi": {
+          "n": 20,
+          "recall@1": 0.05,
+          "recall@5": 0.2,
+          "recall@8": 0.2,
+          "mrr@8": 0.2292,
+          "all_gold@8": 0.0
+        },
+        "manual": {
+          "n": 20,
+          "recall@1": 0.15,
+          "recall@5": 0.575,
+          "recall@8": 0.625,
+          "mrr@8": 0.313,
+          "all_gold@8": 0.6
+        },
+        "all": {
+          "n": 80,
+          "recall@1": 0.1375,
+          "recall@5": 0.3812,
+          "recall@8": 0.4313,
+          "mrr@8": 0.2589,
+          "all_gold@8": 0.375
+        }
+      },
+      "latency_ms": {
+        "p50": 9.3,
+        "p95": 13.9
+      }
+    },
+    {
+      "name": "dense",
+      "config": {
+        "mode": "dense",
+        "rerank": false,
+        "rerank_fuse": true,
+        "graph": false,
+        "candidates": 30,
+        "keep": 8,
+        "graph_seeds": 3,
+        "graph_extra": 3,
+        "graph_pool": 6,
+        "hub_limit": 15,
+        "prefer_source": true
+      },
+      "metrics": {
+        "single": {
+          "n": 40,
+          "recall@1": 0.475,
+          "recall@5": 0.75,
+          "recall@8": 0.75,
+          "mrr@8": 0.5842,
+          "all_gold@8": 0.75
+        },
+        "multi": {
+          "n": 20,
+          "recall@1": 0.1,
+          "recall@5": 0.325,
+          "recall@8": 0.325,
+          "mrr@8": 0.3375,
+          "all_gold@8": 0.1
+        },
+        "manual": {
+          "n": 20,
+          "recall@1": 0.3,
+          "recall@5": 0.6,
+          "recall@8": 0.6,
+          "mrr@8": 0.4017,
+          "all_gold@8": 0.6
+        },
+        "all": {
+          "n": 80,
+          "recall@1": 0.3375,
+          "recall@5": 0.6062,
+          "recall@8": 0.6062,
+          "mrr@8": 0.4769,
+          "all_gold@8": 0.55
+        }
+      },
+      "latency_ms": {
+        "p50": 48.5,
+        "p95": 67.3
+      }
+    },
+    {
+      "name": "hybrid",
+      "config": {
+        "mode": "hybrid",
+        "rerank": false,
+        "rerank_fuse": true,
+        "graph": false,
+        "candidates": 30,
+        "keep": 8,
+        "graph_seeds": 3,
+        "graph_extra": 3,
+        "graph_pool": 6,
+        "hub_limit": 15,
+        "prefer_source": true
+      },
+      "metrics": {
+        "single": {
+          "n": 40,
+          "recall@1": 0.45,
+          "recall@5": 0.775,
+          "recall@8": 0.775,
+          "mrr@8": 0.5592,
+          "all_gold@8": 0.775
+        },
+        "multi": {
+          "n": 20,
+          "recall@1": 0.1,
+          "recall@5": 0.3,
+          "recall@8": 0.3,
+          "mrr@8": 0.3167,
+          "all_gold@8": 0.05
+        },
+        "manual": {
+          "n": 20,
+          "recall@1": 0.25,
+          "recall@5": 0.525,
+          "recall@8": 0.675,
+          "mrr@8": 0.3893,
+          "all_gold@8": 0.65
+        },
+        "all": {
+          "n": 80,
+          "recall@1": 0.3125,
+          "recall@5": 0.5938,
+          "recall@8": 0.6312,
+          "mrr@8": 0.4561,
+          "all_gold@8": 0.5625
+        }
+      },
+      "latency_ms": {
+        "p50": 57.1,
+        "p95": 84.9
+      }
+    },
+    {
+      "name": "hybrid+rerank",
+      "config": {
+        "mode": "hybrid",
+        "rerank": true,
+        "rerank_fuse": false,
+        "graph": false,
+        "candidates": 30,
+        "keep": 8,
+        "graph_seeds": 3,
+        "graph_extra": 3,
+        "graph_pool": 6,
+        "hub_limit": 15,
+        "prefer_source": true
+      },
+      "metrics": {
+        "single": {
+          "n": 40,
+          "recall@1": 0.325,
+          "recall@5": 0.65,
+          "recall@8": 0.75,
+          "mrr@8": 0.454,
+          "all_gold@8": 0.75
+        },
+        "multi": {
+          "n": 20,
+          "recall@1": 0.125,
+          "recall@5": 0.325,
+          "recall@8": 0.45,
+          "mrr@8": 0.3829,
+          "all_gold@8": 0.1
+        },
+        "manual": {
+          "n": 20,
+          "recall@1": 0.325,
+          "recall@5": 0.7,
+          "recall@8": 0.775,
+          "mrr@8": 0.4963,
+          "all_gold@8": 0.75
+        },
+        "all": {
+          "n": 80,
+          "recall@1": 0.275,
+          "recall@5": 0.5813,
+          "recall@8": 0.6813,
+          "mrr@8": 0.4468,
+          "all_gold@8": 0.5875
+        }
+      },
+      "latency_ms": {
+        "p50": 1742.6,
+        "p95": 2259.6
+      }
+    },
+    {
+      "name": "hybrid+rerank-fuse",
+      "config": {
+        "mode": "hybrid",
+        "rerank": true,
+        "rerank_fuse": true,
+        "graph": false,
+        "candidates": 30,
+        "keep": 8,
+        "graph_seeds": 3,
+        "graph_extra": 3,
+        "graph_pool": 6,
+        "hub_limit": 15,
+        "prefer_source": true
+      },
+      "metrics": {
+        "single": {
+          "n": 40,
+          "recall@1": 0.45,
+          "recall@5": 0.75,
+          "recall@8": 0.85,
+          "mrr@8": 0.5807,
+          "all_gold@8": 0.85
+        },
+        "multi": {
+          "n": 20,
+          "recall@1": 0.125,
+          "recall@5": 0.4,
+          "recall@8": 0.425,
+          "mrr@8": 0.4588,
+          "all_gold@8": 0.05
+        },
+        "manual": {
+          "n": 20,
+          "recall@1": 0.275,
+          "recall@5": 0.7,
+          "recall@8": 0.775,
+          "mrr@8": 0.4855,
+          "all_gold@8": 0.75
+        },
+        "all": {
+          "n": 80,
+          "recall@1": 0.325,
+          "recall@5": 0.65,
+          "recall@8": 0.725,
+          "mrr@8": 0.5264,
+          "all_gold@8": 0.625
+        }
+      },
+      "latency_ms": {
+        "p50": 1807.2,
+        "p95": 2480.3
+      }
+    },
+    {
+      "name": "hybrid+rerank-fuse+graph",
+      "config": {
+        "mode": "hybrid",
+        "rerank": true,
+        "rerank_fuse": true,
+        "graph": true,
+        "candidates": 30,
+        "keep": 8,
+        "graph_seeds": 3,
+        "graph_extra": 3,
+        "graph_pool": 6,
+        "hub_limit": 15,
+        "prefer_source": true
+      },
+      "metrics": {
+        "single": {
+          "n": 40,
+          "recall@1": 0.45,
+          "recall@5": 0.75,
+          "recall@8": 0.75,
+          "mrr@8": 0.5662,
+          "all_gold@8": 0.75
+        },
+        "multi": {
+          "n": 20,
+          "recall@1": 0.125,
+          "recall@5": 0.4,
+          "recall@8": 0.675,
+          "mrr@8": 0.4579,
+          "all_gold@8": 0.55
+        },
+        "manual": {
+          "n": 20,
+          "recall@1": 0.275,
+          "recall@5": 0.7,
+          "recall@8": 0.75,
+          "mrr@8": 0.4783,
+          "all_gold@8": 0.75
+        },
+        "all": {
+          "n": 80,
+          "recall@1": 0.325,
+          "recall@5": 0.65,
+          "recall@8": 0.7312,
+          "mrr@8": 0.5172,
+          "all_gold@8": 0.7
+        }
+      },
+      "latency_ms": {
+        "p50": 1813.5,
+        "p95": 2613.6
+      }
+    }
+  ],
+  "items": [
+    {
+      "qid": "s000",
+      "question": "How does the system format a collection of option strings into a single readable string while tracking whether any of them used a slash prefix?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/formatting.py",
+          "start_line": 311,
+          "end_line": 329
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s001",
+      "question": "How do I add a command-line flag that securely captures a user's secret input by hiding it from view and requiring them to type it twice to confirm?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/decorators.py",
+          "start_line": 400,
+          "end_line": 414
+        }
+      ],
+      "ranks": {
+        "bm25": 5,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 6,
+        "hybrid+rerank-fuse": 5,
+        "hybrid+rerank-fuse+graph": 5
+      }
+    },
+    {
+      "qid": "s002",
+      "question": "How can I open a specific web address or local file in the user's default application?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/termui.py",
+          "start_line": 923,
+          "end_line": 949
+        }
+      ],
+      "ranks": {
+        "bm25": 3,
+        "dense": 4,
+        "hybrid": 4,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": 5,
+        "hybrid+rerank-fuse+graph": 5
+      }
+    },
+    {
+      "qid": "s003",
+      "question": "What is the current content of the data being held?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/formatting.py",
+          "start_line": 306,
+          "end_line": 308
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s004",
+      "question": "How does the system break a long string into multiple lines while correctly ignoring the invisible width of ANSI color codes?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/_textwrap.py",
+          "start_line": 20,
+          "end_line": 76
+        }
+      ],
+      "ranks": {
+        "bm25": 4,
+        "dense": 1,
+        "hybrid": 2,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": 6,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s005",
+      "question": "How does the system parse a single character option string to determine whether it represents a standalone flag, a double-character prefix, or a standard key-value pair?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/_base_utils.py",
+          "start_line": 7,
+          "end_line": 14
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 3,
+        "hybrid": 5,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": 7,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s006",
+      "question": "How do I display a list of available subcommands with their short descriptions in the output?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 2401,
+          "end_line": 2427
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 5,
+        "hybrid": 1,
+        "hybrid+rerank": 2,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s007",
+      "question": "How can I determine if a specific property of a data source matches a required setting, or if that setting is optional and the property simply exists?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/_compat.py",
+          "start_line": 221,
+          "end_line": 227
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 2,
+        "hybrid": 3,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s008",
+      "question": "How do I add a formatted section title to the current output with the correct indentation level?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/formatting.py",
+          "start_line": 213,
+          "end_line": 215
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 2,
+        "hybrid": 4,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 3,
+        "hybrid+rerank-fuse+graph": 3
+      }
+    },
+    {
+      "qid": "s009",
+      "question": "How do I add text to the internal storage?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/formatting.py",
+          "start_line": 155,
+          "end_line": 157
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 2,
+        "hybrid": 3,
+        "hybrid+rerank": 4,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "s010",
+      "question": "How does the system convert a user-provided input string into a standardized format that matches a specific predefined option, accounting for case sensitivity and custom normalization rules?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/types.py",
+          "start_line": 388,
+          "end_line": 406
+        }
+      ],
+      "ranks": {
+        "bm25": 2,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 2,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "s011",
+      "question": "How do I convert a collection into an iterator while ensuring it is not a plain text string?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 2602,
+          "end_line": 2609
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s012",
+      "question": "How can I retrieve the list of command-line arguments and determine whether the operation was completed successfully based on environment variables?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/shell_completion.py",
+          "start_line": 346,
+          "end_line": 351
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": 4,
+        "hybrid+rerank-fuse+graph": 4
+      }
+    },
+    {
+      "qid": "s013",
+      "question": "How can I read a single character from the terminal without it being displayed on the screen?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/termui.py",
+          "start_line": 957,
+          "end_line": 984
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s014",
+      "question": "How can I retrieve optional additional details explaining why a specific input argument was not provided?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/types.py",
+          "start_line": 172,
+          "end_line": 177
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 2,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s015",
+      "question": "What happens when I provide a specific situation or environment to this component?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 1838,
+          "end_line": 1852
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s016",
+      "question": "What happens when you need to add a new line break to the current output buffer?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/formatting.py",
+          "start_line": 217,
+          "end_line": 220
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s017",
+      "question": "How do I locate the top-level container in this hierarchy?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 748,
+          "end_line": 753
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 2,
+        "hybrid+rerank": 7,
+        "hybrid+rerank-fuse": 3,
+        "hybrid+rerank-fuse+graph": 3
+      }
+    },
+    {
+      "qid": "s018",
+      "question": "How does the system display a list of required items when some lack explanatory text but must still appear in the final output?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 1323,
+          "end_line": 1334
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s019",
+      "question": "What happens when I want to reduce the current level of indentation by a specific amount?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/formatting.py",
+          "start_line": 163,
+          "end_line": 165
+        }
+      ],
+      "ranks": {
+        "bm25": 5,
+        "dense": 2,
+        "hybrid": 3,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "s020",
+      "question": "How do I increase the current indentation level by a specific amount?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/formatting.py",
+          "start_line": 159,
+          "end_line": 161
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s021",
+      "question": "What happens when I need to cleanly shut down a resource and ensure all associated cleanup routines are triggered?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 704,
+          "end_line": 709
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 3,
+        "hybrid": 4,
+        "hybrid+rerank": 2,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "s022",
+      "question": "Does this command-line invocation enable the display of raw control characters?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/_termui_impl.py",
+          "start_line": 518,
+          "end_line": 543
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s023",
+      "question": "How do I locate the nearest instance of a specific type within the current hierarchy?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 755,
+          "end_line": 765
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s024",
+      "question": "How can I retrieve a structured dictionary containing all the configuration details and metadata of this CLI component to facilitate the generation of user-facing documentation?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 543,
+          "end_line": 562
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s025",
+      "question": "How can I determine whether a user explicitly provided a value for a specific option or if the current setting is simply using the default?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 952,
+          "end_line": 968
+        }
+      ],
+      "ranks": {
+        "bm25": 5,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 4,
+        "hybrid+rerank-fuse": 3,
+        "hybrid+rerank-fuse+graph": 3
+      }
+    },
+    {
+      "qid": "s026",
+      "question": "How can I temporarily halt the program's execution and wait for user input before continuing?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/termui.py",
+          "start_line": 993,
+          "end_line": 1024
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 2,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s027",
+      "question": "How does the system generate a list of possible completions for an incomplete input value?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 3429,
+          "end_line": 3450
+        }
+      ],
+      "ranks": {
+        "bm25": 6,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 5,
+        "hybrid+rerank-fuse": 8,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s028",
+      "question": "How do I terminate the application immediately while ensuring all scheduled cleanup tasks and resource closures are executed first?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 834,
+          "end_line": 842
+        }
+      ],
+      "ranks": {
+        "bm25": 4,
+        "dense": 4,
+        "hybrid": 3,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s029",
+      "question": "How do I convert any given input into a valid string representation?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/utils.py",
+          "start_line": 47,
+          "end_line": 54
+        }
+      ],
+      "ranks": {
+        "bm25": 8,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s030",
+      "question": "How do I retrieve an existing item from the hierarchy, or automatically create a new one if it hasn't been set up yet?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 767,
+          "end_line": 774
+        }
+      ],
+      "ranks": {
+        "bm25": 7,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 7,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s031",
+      "question": "What happens when you need to terminate access to the stored data source?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/utils.py",
+          "start_line": 166,
+          "end_line": 169
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s032",
+      "question": "How do I record where a specific command-line argument's value came from?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 943,
+          "end_line": 950
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s033",
+      "question": "How do I attach a function to run automatically after my command finishes, optionally replacing any existing handler?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 2337,
+          "end_line": 2380
+        }
+      ],
+      "ranks": {
+        "bm25": 2,
+        "dense": null,
+        "hybrid": 4,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s034",
+      "question": "What rules determine which command-line argument configurations are invalid and should trigger an error?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 3740,
+          "end_line": 3760
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 7,
+        "hybrid+rerank-fuse": 7,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s035",
+      "question": "What happens when I need to immediately stop the current execution of the script?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 830,
+          "end_line": 832
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s036",
+      "question": "What string represents the short or long name of this command-line argument or option?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 2952,
+          "end_line": 2965
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "s037",
+      "question": "How can I execute a function without worrying about it crashing or stopping my program if an error occurs?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/utils.py",
+          "start_line": 31,
+          "end_line": 44
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "s038",
+      "question": "How can I modify a function so that it automatically receives the current state object from the execution context as its first argument, while keeping the rest of the original arguments and keyword arguments unchanged?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/decorators.py",
+          "start_line": 35,
+          "end_line": 44
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 2,
+        "hybrid+rerank": 5,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "s039",
+      "question": "How can I strip all ANSI color and formatting codes from a string?",
+      "kind": "single",
+      "gold": [
+        {
+          "path": "src/click/termui.py",
+          "start_line": 768,
+          "end_line": 777
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 2,
+        "hybrid": 3,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "m040",
+      "question": "How does the system decide whether to enable colored text output when displaying a message, and what happens if the user explicitly requests colors versus leaving the setting to automatic detection?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/termui.py",
+          "start_line": 367,
+          "end_line": 399
+        },
+        {
+          "path": "src/click/termui.py",
+          "start_line": 348,
+          "end_line": 364
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "m041",
+      "question": "How does the process of generating text for the user to copy and paste depend on the specific rules used to turn raw data into that text?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/shell_completion.py",
+          "start_line": 375,
+          "end_line": 385
+        },
+        {
+          "path": "src/click/shell_completion.py",
+          "start_line": 367,
+          "end_line": 373
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "m042",
+      "question": "How does the system convert a user's input into a valid option when it needs to handle both standard text and special enum types, apply custom formatting rules from the current context, and optionally ignore capitalization?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/types.py",
+          "start_line": 370,
+          "end_line": 386
+        },
+        {
+          "path": "src/click/types.py",
+          "start_line": 388,
+          "end_line": 406
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 3,
+        "hybrid+rerank": 6,
+        "hybrid+rerank-fuse": 3,
+        "hybrid+rerank-fuse+graph": 3
+      }
+    },
+    {
+      "qid": "m043",
+      "question": "How does the system organize and display a list of available sub-tasks after showing general usage instructions, specifically regarding which tasks are included, how their descriptions are truncated to fit the screen width, and how they are grouped under a dedicated section?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 2397,
+          "end_line": 2399
+        },
+        {
+          "path": "src/click/core.py",
+          "start_line": 2401,
+          "end_line": 2427
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 8,
+        "hybrid+rerank-fuse": 7,
+        "hybrid+rerank-fuse+graph": 8
+      }
+    },
+    {
+      "qid": "m044",
+      "question": "How does the system handle a situation where a user needs to be asked for a yes or no decision, but the developer wants to ensure the question is only shown if the user hasn't already provided an answer?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 4052,
+          "end_line": 4099
+        },
+        {
+          "path": "src/click/termui.py",
+          "start_line": 289,
+          "end_line": 345
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "m045",
+      "question": "What happens to any resources that were opened for later cleanup if an error occurs during the process of closing them?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 704,
+          "end_line": 709
+        },
+        {
+          "path": "src/click/core.py",
+          "start_line": 711,
+          "end_line": 727
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 4,
+        "hybrid": null,
+        "hybrid+rerank": 5,
+        "hybrid+rerank-fuse": 4,
+        "hybrid+rerank-fuse+graph": 4
+      }
+    },
+    {
+      "qid": "m046",
+      "question": "How does the system ensure that a specific title appears at the correct indentation level before being permanently stored in the output buffer?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/formatting.py",
+          "start_line": 213,
+          "end_line": 215
+        },
+        {
+          "path": "src/click/formatting.py",
+          "start_line": 155,
+          "end_line": 157
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 2,
+        "hybrid": 3,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "m047",
+      "question": "How does the system ensure that a list of items with optional descriptions is formatted into a readable, multi-column layout where short terms align vertically and long descriptions wrap to subsequent indented lines?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 1323,
+          "end_line": 1334
+        },
+        {
+          "path": "src/click/formatting.py",
+          "start_line": 238,
+          "end_line": 280
+        }
+      ],
+      "ranks": {
+        "bm25": 2,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "m048",
+      "question": "How does the system decide which suggestions to show when a user types a partial command, considering whether matching should ignore capital letters and if there is a custom rule for standardizing text before comparing?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/types.py",
+          "start_line": 477,
+          "end_line": 497
+        },
+        {
+          "path": "src/click/types.py",
+          "start_line": 388,
+          "end_line": 406
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "m049",
+      "question": "What happens when a conversion operation fails and the system needs to report an error, specifically regarding how the original error message is handled if it is empty or unreadable?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/types.py",
+          "start_line": 265,
+          "end_line": 279
+        },
+        {
+          "path": "src/click/types.py",
+          "start_line": 215,
+          "end_line": 222
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 5,
+        "hybrid+rerank-fuse+graph": 5
+      }
+    },
+    {
+      "qid": "m050",
+      "question": "How does the system decide whether to issue a deprecation warning when a user provides an option that has been marked as outdated?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 3322,
+          "end_line": 3411
+        },
+        {
+          "path": "src/click/core.py",
+          "start_line": 3024,
+          "end_line": 3042
+        }
+      ],
+      "ranks": {
+        "bm25": 4,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "m051",
+      "question": "When printing text that might contain colored formatting codes, how does the system decide whether to remove those colors based on the type of output destination and any explicit user instructions?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/utils.py",
+          "start_line": 235,
+          "end_line": 329
+        },
+        {
+          "path": "src/click/_compat.py",
+          "start_line": 502,
+          "end_line": 513
+        }
+      ],
+      "ranks": {
+        "bm25": 2,
+        "dense": 3,
+        "hybrid": 3,
+        "hybrid+rerank": 4,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "m052",
+      "question": "What happens to the text formatting when a code block is automatically closed after finishing its execution, and how does that closing process affect the current indentation level?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/formatting.py",
+          "start_line": 282,
+          "end_line": 295
+        },
+        {
+          "path": "src/click/formatting.py",
+          "start_line": 163,
+          "end_line": 165
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 2,
+        "hybrid": 3,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "m053",
+      "question": "How does the system ensure that a custom closing message is displayed with consistent indentation and proper line wrapping across different screen widths?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 1336,
+          "end_line": 1343
+        },
+        {
+          "path": "src/click/formatting.py",
+          "start_line": 222,
+          "end_line": 236
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "m054",
+      "question": "How does the system determine which subcommands to include in its informational summary and what specific order they will appear in?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 2208,
+          "end_line": 2224
+        },
+        {
+          "path": "src/click/core.py",
+          "start_line": 2388,
+          "end_line": 2390
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 2,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "m055",
+      "question": "How does the system decide whether to treat an unknown input as a generic string or attempt to infer its specific data structure based on a provided default value?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/types.py",
+          "start_line": 1327,
+          "end_line": 1368
+        },
+        {
+          "path": "src/click/types.py",
+          "start_line": 1282,
+          "end_line": 1314
+        }
+      ],
+      "ranks": {
+        "bm25": 2,
+        "dense": 3,
+        "hybrid": 2,
+        "hybrid+rerank": 4,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "m056",
+      "question": "What happens when a user provides input that cannot be interpreted as a valid boolean value?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/types.py",
+          "start_line": 841,
+          "end_line": 853
+        },
+        {
+          "path": "src/click/types.py",
+          "start_line": 215,
+          "end_line": 222
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 6,
+        "hybrid+rerank-fuse": 4,
+        "hybrid+rerank-fuse+graph": 4
+      }
+    },
+    {
+      "qid": "m057",
+      "question": "What determines whether an error message appears with or without color formatting when a program is interrupted?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 104,
+          "end_line": 106
+        },
+        {
+          "path": "src/click/utils.py",
+          "start_line": 235,
+          "end_line": 329
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "m058",
+      "question": "How does the formatting logic for displaying multi-line text values differ when the underlying storage mechanism simply appends strings versus when it manages indentation and line breaks to create a structured table layout?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/formatting.py",
+          "start_line": 238,
+          "end_line": 280
+        },
+        {
+          "path": "src/click/formatting.py",
+          "start_line": 155,
+          "end_line": 157
+        }
+      ],
+      "ranks": {
+        "bm25": 3,
+        "dense": 3,
+        "hybrid": 4,
+        "hybrid+rerank": 6,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "m059",
+      "question": "How does invoking a command that is defined as an object rather than a direct function ensure that the correct default values are applied and that a new execution environment is properly established for that specific command?",
+      "kind": "multi",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 872,
+          "end_line": 922
+        },
+        {
+          "path": "src/click/core.py",
+          "start_line": 856,
+          "end_line": 862
+        }
+      ],
+      "ranks": {
+        "bm25": 2,
+        "dense": null,
+        "hybrid": 4,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "h000",
+      "question": "What happens when a required option is missing from the command line?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 3167,
+          "end_line": 3227
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "h001",
+      "question": "How does a group find the subcommand the user typed, including when the name needs normalizing?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 2495,
+          "end_line": 2522
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "h002",
+      "question": "How does a group run its subcommand after resolving it?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 2429,
+          "end_line": 2493
+        },
+        {
+          "path": "src/click/core.py",
+          "start_line": 2495,
+          "end_line": 2522
+        }
+      ],
+      "ranks": {
+        "bm25": 2,
+        "dense": null,
+        "hybrid": 3,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "h003",
+      "question": "How are environment variables used to fill in an option's value?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 4101,
+          "end_line": 4123
+        }
+      ],
+      "ranks": {
+        "bm25": 3,
+        "dense": 1,
+        "hybrid": 2,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "h004",
+      "question": "How does the progress bar estimate the remaining time?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/_termui_impl.py",
+          "start_line": 168,
+          "end_line": 172
+        },
+        {
+          "path": "src/click/_termui_impl.py",
+          "start_line": 162,
+          "end_line": 166
+        }
+      ],
+      "ranks": {
+        "bm25": 7,
+        "dense": 2,
+        "hybrid": 3,
+        "hybrid+rerank": 4,
+        "hybrid+rerank-fuse": 3,
+        "hybrid+rerank-fuse+graph": 3
+      }
+    },
+    {
+      "qid": "h005",
+      "question": "How does the progress bar format the remaining time for display?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/_termui_impl.py",
+          "start_line": 174,
+          "end_line": 193
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 5,
+        "hybrid+rerank-fuse": 7,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "h006",
+      "question": "How does click decide whether to strip ANSI colour codes from output?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/_compat.py",
+          "start_line": 502,
+          "end_line": 513
+        }
+      ],
+      "ranks": {
+        "bm25": 4,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 3,
+        "hybrid+rerank-fuse+graph": 3
+      }
+    },
+    {
+      "qid": "h007",
+      "question": "How does the test runner capture a command's output and exit code?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/testing.py",
+          "start_line": 625,
+          "end_line": 782
+        }
+      ],
+      "ranks": {
+        "bm25": 5,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 5,
+        "hybrid+rerank-fuse+graph": 5
+      }
+    },
+    {
+      "qid": "h008",
+      "question": "How are standard input and output swapped out while a command runs under the test runner?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/testing.py",
+          "start_line": 427,
+          "end_line": 623
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 4,
+        "hybrid": 7,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "h009",
+      "question": "How is a numeric value checked against a minimum and maximum, and clamped if allowed?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/types.py",
+          "start_line": 637,
+          "end_line": 668
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 4,
+        "hybrid": 7,
+        "hybrid+rerank": 7,
+        "hybrid+rerank-fuse": 5,
+        "hybrid+rerank-fuse+graph": 5
+      }
+    },
+    {
+      "qid": "h010",
+      "question": "How is a value validated against a fixed set of allowed choices?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/types.py",
+          "start_line": 436,
+          "end_line": 458
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": null,
+        "hybrid": null,
+        "hybrid+rerank": null,
+        "hybrid+rerank-fuse": null,
+        "hybrid+rerank-fuse+graph": null
+      }
+    },
+    {
+      "qid": "h011",
+      "question": "How is a path parameter checked for existence and permissions?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/types.py",
+          "start_line": 1132,
+          "end_line": 1204
+        }
+      ],
+      "ranks": {
+        "bm25": null,
+        "dense": 3,
+        "hybrid": 3,
+        "hybrid+rerank": 2,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "h012",
+      "question": "How are help paragraphs wrapped to the terminal width?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/formatting.py",
+          "start_line": 31,
+          "end_line": 116
+        }
+      ],
+      "ranks": {
+        "bm25": 2,
+        "dense": null,
+        "hybrid": 6,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "h013",
+      "question": "How does the program ask the user for input, hide it for passwords and ask for confirmation?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/termui.py",
+          "start_line": 138,
+          "end_line": 286
+        }
+      ],
+      "ranks": {
+        "bm25": 4,
+        "dense": 2,
+        "hybrid": 3,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "h014",
+      "question": "How does a yes/no confirmation question work?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/termui.py",
+          "start_line": 289,
+          "end_line": 345
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "h015",
+      "question": "How is the right shell completion implementation picked for bash, zsh or fish?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/shell_completion.py",
+          "start_line": 580,
+          "end_line": 595
+        }
+      ],
+      "ranks": {
+        "bm25": 2,
+        "dense": 5,
+        "hybrid": 2,
+        "hybrid+rerank": 2,
+        "hybrid+rerank-fuse": 2,
+        "hybrid+rerank-fuse+graph": 2
+      }
+    },
+    {
+      "qid": "h016",
+      "question": "What does the main entry point do with exceptions and exit codes when a command finishes?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 1901,
+          "end_line": 2055
+        }
+      ],
+      "ranks": {
+        "bm25": 4,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "h017",
+      "question": "How is a parameter's default value computed when it is a callable?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/core.py",
+          "start_line": 2981,
+          "end_line": 3022
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "h018",
+      "question": "How does the tool print a message, handling bytes, colours and the error stream?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/utils.py",
+          "start_line": 235,
+          "end_line": 329
+        }
+      ],
+      "ranks": {
+        "bm25": 1,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 3,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    },
+    {
+      "qid": "h019",
+      "question": "How is a file opened so that '-' means standard input or output?",
+      "kind": "manual",
+      "gold": [
+        {
+          "path": "src/click/utils.py",
+          "start_line": 346,
+          "end_line": 392
+        }
+      ],
+      "ranks": {
+        "bm25": 3,
+        "dense": 1,
+        "hybrid": 1,
+        "hybrid+rerank": 1,
+        "hybrid+rerank-fuse": 1,
+        "hybrid+rerank-fuse+graph": 1
+      }
+    }
+  ],
+  "answers": {
+    "config": "hybrid+rerank-fuse+graph",
+    "n": 15,
+    "answered_rate": 1.0,
+    "cited_rate": 0.9333,
+    "citation_precision": 0.2702,
+    "cites_gold_rate": 0.6667,
+    "off_topic_abstention": 1.0
+  }
+}

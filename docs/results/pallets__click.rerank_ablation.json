@@ -1,0 +1,213 @@
+{
+  "repo_id": "pallets__click",
+  "n_items": 80,
+  "rows": [
+    {
+      "reranker": "none",
+      "config": "hybrid",
+      "metrics": {
+        "all": {
+          "n": 80,
+          "recall@1": 0.3125,
+          "recall@5": 0.5938,
+          "recall@8": 0.6312,
+          "mrr@8": 0.4561,
+          "all_gold@8": 0.5625
+        },
+        "multi": {
+          "n": 20,
+          "recall@1": 0.1,
+          "recall@5": 0.3,
+          "recall@8": 0.3,
+          "mrr@8": 0.3167,
+          "all_gold@8": 0.05
+        }
+      },
+      "p50_ms": 58.7
+    },
+    {
+      "reranker": "jinaai/jina-reranker-v1-turbo-en",
+      "config": "hybrid+rerank",
+      "metrics": {
+        "all": {
+          "n": 80,
+          "recall@1": 0.275,
+          "recall@5": 0.5813,
+          "recall@8": 0.6813,
+          "mrr@8": 0.4468,
+          "all_gold@8": 0.5875
+        },
+        "multi": {
+          "n": 20,
+          "recall@1": 0.125,
+          "recall@5": 0.325,
+          "recall@8": 0.45,
+          "mrr@8": 0.3829,
+          "all_gold@8": 0.1
+        }
+      },
+      "p50_ms": 1603.3
+    },
+    {
+      "reranker": "jinaai/jina-reranker-v1-turbo-en",
+      "config": "hybrid+rerank+graph",
+      "metrics": {
+        "all": {
+          "n": 80,
+          "recall@1": 0.275,
+          "recall@5": 0.5813,
+          "recall@8": 0.6875,
+          "mrr@8": 0.4396,
+          "all_gold@8": 0.65
+        },
+        "multi": {
+          "n": 20,
+          "recall@1": 0.125,
+          "recall@5": 0.325,
+          "recall@8": 0.525,
+          "mrr@8": 0.3588,
+          "all_gold@8": 0.4
+        }
+      },
+      "p50_ms": 1869.5
+    },
+    {
+      "reranker": "jinaai/jina-reranker-v2-base-multilingual",
+      "config": "hybrid+rerank",
+      "metrics": {
+        "all": {
+          "n": 80,
+          "recall@1": 0.3125,
+          "recall@5": 0.575,
+          "recall@8": 0.6875,
+          "mrr@8": 0.4998,
+          "all_gold@8": 0.6
+        },
+        "multi": {
+          "n": 20,
+          "recall@1": 0.225,
+          "recall@5": 0.4,
+          "recall@8": 0.475,
+          "mrr@8": 0.5708,
+          "all_gold@8": 0.15
+        }
+      },
+      "p50_ms": 8013.4
+    },
+    {
+      "reranker": "jinaai/jina-reranker-v2-base-multilingual",
+      "config": "hybrid+rerank+graph",
+      "metrics": {
+        "all": {
+          "n": 80,
+          "recall@1": 0.3125,
+          "recall@5": 0.575,
+          "recall@8": 0.7,
+          "mrr@8": 0.4953,
+          "all_gold@8": 0.65
+        },
+        "multi": {
+          "n": 20,
+          "recall@1": 0.225,
+          "recall@5": 0.4,
+          "recall@8": 0.575,
+          "mrr@8": 0.5625,
+          "all_gold@8": 0.4
+        }
+      },
+      "p50_ms": 9275.2
+    },
+    {
+      "reranker": "BAAI/bge-reranker-base",
+      "config": "hybrid+rerank",
+      "metrics": {
+        "all": {
+          "n": 80,
+          "recall@1": 0.2062,
+          "recall@5": 0.5375,
+          "recall@8": 0.7,
+          "mrr@8": 0.4073,
+          "all_gold@8": 0.6
+        },
+        "multi": {
+          "n": 20,
+          "recall@1": 0.125,
+          "recall@5": 0.3,
+          "recall@8": 0.425,
+          "mrr@8": 0.4071,
+          "all_gold@8": 0.05
+        }
+      },
+      "p50_ms": 7135.3
+    },
+    {
+      "reranker": "BAAI/bge-reranker-base",
+      "config": "hybrid+rerank+graph",
+      "metrics": {
+        "all": {
+          "n": 80,
+          "recall@1": 0.2062,
+          "recall@5": 0.5375,
+          "recall@8": 0.6375,
+          "mrr@8": 0.3888,
+          "all_gold@8": 0.6
+        },
+        "multi": {
+          "n": 20,
+          "recall@1": 0.125,
+          "recall@5": 0.3,
+          "recall@8": 0.525,
+          "mrr@8": 0.3863,
+          "all_gold@8": 0.4
+        }
+      },
+      "p50_ms": 8760.7
+    },
+    {
+      "reranker": "jinaai/jina-reranker-v1-turbo-en",
+      "config": "hybrid+rerank-fuse",
+      "metrics": {
+        "all": {
+          "n": 80,
+          "recall@1": 0.325,
+          "recall@5": 0.65,
+          "recall@8": 0.725,
+          "mrr@8": 0.5264,
+          "all_gold@8": 0.625
+        },
+        "multi": {
+          "n": 20,
+          "recall@1": 0.125,
+          "recall@5": 0.4,
+          "recall@8": 0.425,
+          "mrr@8": 0.4588,
+          "all_gold@8": 0.05
+        }
+      },
+      "p50_ms": 1708.3
+    },
+    {
+      "reranker": "jinaai/jina-reranker-v1-turbo-en",
+      "config": "hybrid+rerank-fuse+graph",
+      "metrics": {
+        "all": {
+          "n": 80,
+          "recall@1": 0.325,
+          "recall@5": 0.65,
+          "recall@8": 0.7312,
+          "mrr@8": 0.5172,
+          "all_gold@8": 0.7
+        },
+        "multi": {
+          "n": 20,
+          "recall@1": 0.125,
+          "recall@5": 0.4,
+          "recall@8": 0.675,
+          "mrr@8": 0.4579,
+          "all_gold@8": 0.55
+        }
+      },
+      "p50_ms": 2020.4
+    }
+  ]
+}

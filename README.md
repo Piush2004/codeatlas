@@ -4,7 +4,7 @@
 
 CodeAtlas is a local-first RAG system for source code. It splits a repository into functions and classes with
 tree-sitter, builds a call graph, indexes everything in Qdrant with hybrid BM25 + dense vectors, reranks with a
-cross-encoder, pulls in callers/callees, and has a local LLM (Qwen 3.5 9B via Ollama) answer with numbered
+cross-encoder (fused with the search ranking), pulls in callers/callees, and has a local LLM (Qwen 3.5 9B via Ollama) answer with numbered
 citations that link to the exact lines on GitHub. It runs on a laptop with no paid APIs.
 
 ![CodeAtlas answering a question about pallets/click](docs/screenshot-ask.png)
@@ -12,8 +12,10 @@ citations that link to the exact lines on GitHub. It runs on a laptop with no pa
 ## What makes it more than a "chat with your repo" demo
 
 - **Measured, not vibes.** An eval harness builds questions from the repo itself (leak-filtered so keyword
-  matching can't cheat) and compares five retrieval configurations on Recall@k, MRR, multi-hop recall and
-  latency. The results are in the UI and below.
+  matching can't cheat) and compares six retrieval configurations on Recall@k, MRR, multi-hop recall and
+  latency. The results are in the UI and below. Two of the defaults exist because the numbers said so: the
+  reranker *lowered* top-1 recall until its ranking was fused with the search ranking, and test files are
+  ranked below source code.
 - **Code-aware retrieval.** Chunks follow code structure (function / method / class header / module), keep
   1-based line ranges, and split long functions into overlapping windows. BM25 sees identifiers split into
   their parts (`fetchUserById` → `fetch user by id`), so plain-English questions match code.
@@ -28,8 +30,62 @@ citations that link to the exact lines on GitHub. It runs on a laptop with no pa
 
 ## Results
 
+Two repos, measured on a laptop (RTX 5060 8 GB for the LLM; embeddings and reranking on CPU). Every config gets
+the same 8-chunk context.
+
+**Takeaways**
+- **Keyword search alone fails on plain-English questions** (R@5 0.34–0.38). The questions avoid identifiers on
+  purpose, which is how people ask when they don't know the codebase yet.
+- **Rerank-only made top-1 *worse* on both repos** (click 0.31 → 0.28, ky 0.40 → 0.31). The small cross-encoder
+  sometimes buries the right chunk. **Fusing its ranking with the search ranking fixes that**, and it is the
+  best config on R@1, R@5 and MRR for both repos at the same latency. The larger rerankers were 4–5× slower
+  and no better.
+- **Call-graph expansion is what makes multi-hop questions work.** On click, the share of questions where both
+  functions reach the context goes from 0.05 to **0.55**. On ky it goes from 0.33 to 0.42, at a small cost to
+  overall R@8 (0.77 → 0.73) because graph neighbours take slots.
+- **End to end, the hard part is citing.** Answers cite the gold code 53–67% of the time with a 9B local model,
+  and off-topic questions are refused 88–100% of the time.
+
 <!-- RESULTS:START -->
-_Run `codeatlas eval run <repo>` to fill this in._
+**pallets/click** @ `656c391b` · 1515 chunks · 80 questions (40 single, 20 multi, 20 manual)
+
+| config | R@1 | R@5 | R@8 | MRR@8 | multi-hop all-gold@8 | hand-written R@5 | p50 | p95 |
+|---|---|---|---|---|---|---|---|---|
+| `bm25` | 0.14 | 0.38 | 0.43 | 0.26 | 0.00 | 0.57 | 9 ms | 14 ms |
+| `dense` | **0.34** | 0.61 | 0.61 | 0.48 | 0.10 | 0.60 | 48 ms | 67 ms |
+| `hybrid` | 0.31 | 0.59 | 0.63 | 0.46 | 0.05 | 0.53 | 57 ms | 85 ms |
+| `hybrid+rerank` | 0.28 | 0.58 | 0.68 | 0.45 | 0.10 | **0.70** | 1.7 s | 2.3 s |
+| `hybrid+rerank-fuse` | 0.33 | **0.65** | 0.72 | **0.53** | 0.05 | **0.70** | 1.8 s | 2.5 s |
+| `hybrid+rerank-fuse+graph` | 0.33 | **0.65** | **0.73** | 0.52 | **0.55** | **0.70** | 1.8 s | 2.6 s |
+
+End to end (15 questions, `hybrid+rerank-fuse+graph`): answers cite the gold code **67%** of the time; 27% of all citations land on gold; off-topic questions refused **100%**.
+
+Reranker comparison on the same questions (pallets__click):
+
+| reranker | config | R@1 | R@5 | R@8 | MRR@8 | multi all-gold@8 | p50 |
+|---|---|---|---|---|---|---|---|
+| `none` | `hybrid` | 0.31 | 0.59 | 0.63 | 0.46 | 0.05 | 0.1 s |
+| `jina-reranker-v1-turbo-en` | `hybrid+rerank` | 0.28 | 0.58 | 0.68 | 0.45 | 0.10 | 1.6 s |
+| `jina-reranker-v1-turbo-en` | `hybrid+rerank+graph` | 0.28 | 0.58 | 0.69 | 0.44 | 0.40 | 1.9 s |
+| `jina-reranker-v2-base-multilingual` | `hybrid+rerank` | 0.31 | 0.57 | 0.69 | 0.50 | 0.15 | 8.0 s |
+| `jina-reranker-v2-base-multilingual` | `hybrid+rerank+graph` | 0.31 | 0.57 | 0.70 | 0.50 | 0.40 | 9.3 s |
+| `bge-reranker-base` | `hybrid+rerank` | 0.21 | 0.54 | 0.70 | 0.41 | 0.05 | 7.1 s |
+| `bge-reranker-base` | `hybrid+rerank+graph` | 0.21 | 0.54 | 0.64 | 0.39 | 0.40 | 8.8 s |
+| `jina-reranker-v1-turbo-en` | `hybrid+rerank-fuse` | 0.33 | 0.65 | 0.72 | 0.53 | 0.05 | 1.7 s |
+| `jina-reranker-v1-turbo-en` | `hybrid+rerank-fuse+graph` | 0.33 | 0.65 | 0.73 | 0.52 | 0.55 | 2.0 s |
+
+**sindresorhus/ky** @ `1feef4d0` · 843 chunks · 58 questions (32 single, 12 multi, 14 manual)
+
+| config | R@1 | R@5 | R@8 | MRR@8 | multi-hop all-gold@8 | hand-written R@5 | p50 | p95 |
+|---|---|---|---|---|---|---|---|---|
+| `bm25` | 0.13 | 0.34 | 0.34 | 0.23 | 0.00 | 0.36 | 6 ms | 11 ms |
+| `dense` | 0.45 | 0.58 | 0.59 | 0.53 | 0.08 | 0.79 | 46 ms | 72 ms |
+| `hybrid` | 0.40 | 0.59 | 0.62 | 0.51 | 0.08 | 0.79 | 59 ms | 94 ms |
+| `hybrid+rerank` | 0.31 | 0.56 | 0.68 | 0.47 | 0.33 | 0.64 | 2.9 s | 3.6 s |
+| `hybrid+rerank-fuse` | **0.46** | **0.70** | **0.77** | **0.60** | 0.33 | **0.86** | 3.0 s | 3.4 s |
+| `hybrid+rerank-fuse+graph` | **0.46** | **0.70** | 0.73 | 0.59 | **0.42** | **0.86** | 3.2 s | 3.8 s |
+
+End to end (15 questions, `hybrid+rerank-fuse+graph`): answers cite the gold code **53%** of the time; 34% of all citations land on gold; off-topic questions refused **88%**.
 <!-- RESULTS:END -->
 
 ## Architecture
@@ -48,7 +104,7 @@ flowchart LR
     subgraph Query
       Q[question] --> G[hybrid search<br/>RRF fusion, top 30]
       F --> G
-      G --> H[cross-encoder rerank]
+      G --> H[cross-encoder rerank<br/>fused with search rank]
       H --> I[graph expansion<br/>callers / callees]
       C --> I
       I --> J[Qwen 3.5 9B via Ollama<br/>numbered excerpts]
@@ -62,7 +118,7 @@ flowchart LR
 | Dense embeddings | `jinaai/jina-embeddings-v2-base-code` (fastembed, ONNX, CPU) | Code-trained; CPU keeps the 8 GB GPU free for the LLM |
 | Sparse | Qdrant BM25 with IDF, identifiers split into parts | Exact names still win, plain English still matches |
 | Fusion | Qdrant Reciprocal Rank Fusion | No score calibration needed between dense and sparse |
-| Rerank | `jinaai/jina-reranker-v1-turbo-en` cross-encoder | Large precision gain for about 1.5 s on CPU |
+| Rerank | `jinaai/jina-reranker-v1-turbo-en`, fused with the search order by RRF | Rerank-only *hurt* R@1. Fusing lets it promote without burying strong search hits. The larger rerankers were 4-5× slower without better results (see the comparison below) |
 | Graph | name-resolved call edges (same class > same file > import > unique) | Ambiguous names are dropped, not guessed |
 | LLM | any OpenAI-compatible endpoint; default Ollama `qwen3.5:9b` | Local and free; `reasoning_effort: none` cuts latency from 17 s to under 1 s on short answers |
 
@@ -102,7 +158,7 @@ All settings are environment variables with the `CODEATLAS_` prefix, or a `.env`
 | `CODEATLAS_LLM_MODEL` | `qwen3.5:9b` | |
 | `CODEATLAS_LLM_REASONING_EFFORT` | `none` | Empty string to let the model think |
 | `CODEATLAS_QDRANT_URL` | _(unset)_ | Unset → embedded Qdrant on disk in `data/qdrant` |
-| `CODEATLAS_DENSE_MODEL` / `_RERANK_MODEL` | jina code / jina turbo | Any fastembed model |
+| `CODEATLAS_DENSE_MODEL` / `_RERANK_MODEL` | jina code / jina turbo | Any fastembed model (`scripts/ablate_reranker.py` compares rerankers) |
 | `CODEATLAS_API_TOKEN` | _(unset)_ | Require `Authorization: Bearer …` on `/api/*` |
 | `CODEATLAS_ALLOWED_HOSTS` | `["localhost","127.0.0.1","[::1]"]` | Host-header allowlist (DNS rebinding) |
 | `CODEATLAS_ALLOW_LOCAL_PATHS` | `false` | Let the API index server folders (the CLI always may) |
@@ -120,8 +176,11 @@ All settings are environment variables with the `CODEATLAS_` prefix, or a `.env`
    Without this, BM25 "wins" by string matching and the comparison means nothing.
 5. **Same budget for everyone.** Every config returns 8 chunks. Graph expansion takes 3 of those 8 slots;
    it doesn't get extra context.
-6. **Answer-level checks** (`--answers`): citation precision (share of cited chunks that overlap gold) and the
-   abstention rate on off-topic questions.
+6. **Source over tests.** Test files are ranked below source unless the question mentions tests. In the first
+   real run, 5 of 8 chunks for "what happens when a required option is missing" were tests.
+7. **Answer-level checks** (`--answers`): how often an answer cites the gold code, citation precision (share of
+   citations on gold; strict, since citing supporting context counts against it) and the refusal rate on
+   off-topic questions.
 
 **Limitations, stated plainly.** The questions are LLM-written from the code, so they're cleaner than real user
 questions. A chunk counts as a hit when it overlaps the gold span, which is lenient for class-header chunks.

@@ -1,0 +1,822 @@
+[
+  {
+    "qid": "s000",
+    "question": "How does the system format a collection of option strings into a single readable string while tracking whether any of them used a slash prefix?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/formatting.py",
+        "start_line": 311,
+        "end_line": 329
+      }
+    ]
+  },
+  {
+    "qid": "s001",
+    "question": "How do I add a command-line flag that securely captures a user's secret input by hiding it from view and requiring them to type it twice to confirm?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/decorators.py",
+        "start_line": 400,
+        "end_line": 414
+      }
+    ]
+  },
+  {
+    "qid": "s002",
+    "question": "How can I open a specific web address or local file in the user's default application?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/termui.py",
+        "start_line": 923,
+        "end_line": 949
+      }
+    ]
+  },
+  {
+    "qid": "s003",
+    "question": "What is the current content of the data being held?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/formatting.py",
+        "start_line": 306,
+        "end_line": 308
+      }
+    ]
+  },
+  {
+    "qid": "s004",
+    "question": "How does the system break a long string into multiple lines while correctly ignoring the invisible width of ANSI color codes?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/_textwrap.py",
+        "start_line": 20,
+        "end_line": 76
+      }
+    ]
+  },
+  {
+    "qid": "s005",
+    "question": "How does the system parse a single character option string to determine whether it represents a standalone flag, a double-character prefix, or a standard key-value pair?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/_base_utils.py",
+        "start_line": 7,
+        "end_line": 14
+      }
+    ]
+  },
+  {
+    "qid": "s006",
+    "question": "How do I display a list of available subcommands with their short descriptions in the output?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 2401,
+        "end_line": 2427
+      }
+    ]
+  },
+  {
+    "qid": "s007",
+    "question": "How can I determine if a specific property of a data source matches a required setting, or if that setting is optional and the property simply exists?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/_compat.py",
+        "start_line": 221,
+        "end_line": 227
+      }
+    ]
+  },
+  {
+    "qid": "s008",
+    "question": "How do I add a formatted section title to the current output with the correct indentation level?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/formatting.py",
+        "start_line": 213,
+        "end_line": 215
+      }
+    ]
+  },
+  {
+    "qid": "s009",
+    "question": "How do I add text to the internal storage?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/formatting.py",
+        "start_line": 155,
+        "end_line": 157
+      }
+    ]
+  },
+  {
+    "qid": "s010",
+    "question": "How does the system convert a user-provided input string into a standardized format that matches a specific predefined option, accounting for case sensitivity and custom normalization rules?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/types.py",
+        "start_line": 388,
+        "end_line": 406
+      }
+    ]
+  },
+  {
+    "qid": "s011",
+    "question": "How do I convert a collection into an iterator while ensuring it is not a plain text string?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 2602,
+        "end_line": 2609
+      }
+    ]
+  },
+  {
+    "qid": "s012",
+    "question": "How can I retrieve the list of command-line arguments and determine whether the operation was completed successfully based on environment variables?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/shell_completion.py",
+        "start_line": 346,
+        "end_line": 351
+      }
+    ]
+  },
+  {
+    "qid": "s013",
+    "question": "How can I read a single character from the terminal without it being displayed on the screen?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/termui.py",
+        "start_line": 957,
+        "end_line": 984
+      }
+    ]
+  },
+  {
+    "qid": "s014",
+    "question": "How can I retrieve optional additional details explaining why a specific input argument was not provided?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/types.py",
+        "start_line": 172,
+        "end_line": 177
+      }
+    ]
+  },
+  {
+    "qid": "s015",
+    "question": "What happens when I provide a specific situation or environment to this component?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 1838,
+        "end_line": 1852
+      }
+    ]
+  },
+  {
+    "qid": "s016",
+    "question": "What happens when you need to add a new line break to the current output buffer?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/formatting.py",
+        "start_line": 217,
+        "end_line": 220
+      }
+    ]
+  },
+  {
+    "qid": "s017",
+    "question": "How do I locate the top-level container in this hierarchy?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 748,
+        "end_line": 753
+      }
+    ]
+  },
+  {
+    "qid": "s018",
+    "question": "How does the system display a list of required items when some lack explanatory text but must still appear in the final output?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 1323,
+        "end_line": 1334
+      }
+    ]
+  },
+  {
+    "qid": "s019",
+    "question": "What happens when I want to reduce the current level of indentation by a specific amount?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/formatting.py",
+        "start_line": 163,
+        "end_line": 165
+      }
+    ]
+  },
+  {
+    "qid": "s020",
+    "question": "How do I increase the current indentation level by a specific amount?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/formatting.py",
+        "start_line": 159,
+        "end_line": 161
+      }
+    ]
+  },
+  {
+    "qid": "s021",
+    "question": "What happens when I need to cleanly shut down a resource and ensure all associated cleanup routines are triggered?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 704,
+        "end_line": 709
+      }
+    ]
+  },
+  {
+    "qid": "s022",
+    "question": "Does this command-line invocation enable the display of raw control characters?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/_termui_impl.py",
+        "start_line": 518,
+        "end_line": 543
+      }
+    ]
+  },
+  {
+    "qid": "s023",
+    "question": "How do I locate the nearest instance of a specific type within the current hierarchy?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 755,
+        "end_line": 765
+      }
+    ]
+  },
+  {
+    "qid": "s024",
+    "question": "How can I retrieve a structured dictionary containing all the configuration details and metadata of this CLI component to facilitate the generation of user-facing documentation?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 543,
+        "end_line": 562
+      }
+    ]
+  },
+  {
+    "qid": "s025",
+    "question": "How can I determine whether a user explicitly provided a value for a specific option or if the current setting is simply using the default?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 952,
+        "end_line": 968
+      }
+    ]
+  },
+  {
+    "qid": "s026",
+    "question": "How can I temporarily halt the program's execution and wait for user input before continuing?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/termui.py",
+        "start_line": 993,
+        "end_line": 1024
+      }
+    ]
+  },
+  {
+    "qid": "s027",
+    "question": "How does the system generate a list of possible completions for an incomplete input value?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 3429,
+        "end_line": 3450
+      }
+    ]
+  },
+  {
+    "qid": "s028",
+    "question": "How do I terminate the application immediately while ensuring all scheduled cleanup tasks and resource closures are executed first?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 834,
+        "end_line": 842
+      }
+    ]
+  },
+  {
+    "qid": "s029",
+    "question": "How do I convert any given input into a valid string representation?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/utils.py",
+        "start_line": 47,
+        "end_line": 54
+      }
+    ]
+  },
+  {
+    "qid": "s030",
+    "question": "How do I retrieve an existing item from the hierarchy, or automatically create a new one if it hasn't been set up yet?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 767,
+        "end_line": 774
+      }
+    ]
+  },
+  {
+    "qid": "s031",
+    "question": "What happens when you need to terminate access to the stored data source?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/utils.py",
+        "start_line": 166,
+        "end_line": 169
+      }
+    ]
+  },
+  {
+    "qid": "s032",
+    "question": "How do I record where a specific command-line argument's value came from?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 943,
+        "end_line": 950
+      }
+    ]
+  },
+  {
+    "qid": "s033",
+    "question": "How do I attach a function to run automatically after my command finishes, optionally replacing any existing handler?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 2337,
+        "end_line": 2380
+      }
+    ]
+  },
+  {
+    "qid": "s034",
+    "question": "What rules determine which command-line argument configurations are invalid and should trigger an error?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 3740,
+        "end_line": 3760
+      }
+    ]
+  },
+  {
+    "qid": "s035",
+    "question": "What happens when I need to immediately stop the current execution of the script?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 830,
+        "end_line": 832
+      }
+    ]
+  },
+  {
+    "qid": "s036",
+    "question": "What string represents the short or long name of this command-line argument or option?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 2952,
+        "end_line": 2965
+      }
+    ]
+  },
+  {
+    "qid": "s037",
+    "question": "How can I execute a function without worrying about it crashing or stopping my program if an error occurs?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/utils.py",
+        "start_line": 31,
+        "end_line": 44
+      }
+    ]
+  },
+  {
+    "qid": "s038",
+    "question": "How can I modify a function so that it automatically receives the current state object from the execution context as its first argument, while keeping the rest of the original arguments and keyword arguments unchanged?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/decorators.py",
+        "start_line": 35,
+        "end_line": 44
+      }
+    ]
+  },
+  {
+    "qid": "s039",
+    "question": "How can I strip all ANSI color and formatting codes from a string?",
+    "kind": "single",
+    "gold": [
+      {
+        "path": "src/click/termui.py",
+        "start_line": 768,
+        "end_line": 777
+      }
+    ]
+  },
+  {
+    "qid": "m040",
+    "question": "How does the system decide whether to enable colored text output when displaying a message, and what happens if the user explicitly requests colors versus leaving the setting to automatic detection?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/termui.py",
+        "start_line": 367,
+        "end_line": 399
+      },
+      {
+        "path": "src/click/termui.py",
+        "start_line": 348,
+        "end_line": 364
+      }
+    ]
+  },
+  {
+    "qid": "m041",
+    "question": "How does the process of generating text for the user to copy and paste depend on the specific rules used to turn raw data into that text?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/shell_completion.py",
+        "start_line": 375,
+        "end_line": 385
+      },
+      {
+        "path": "src/click/shell_completion.py",
+        "start_line": 367,
+        "end_line": 373
+      }
+    ]
+  },
+  {
+    "qid": "m042",
+    "question": "How does the system convert a user's input into a valid option when it needs to handle both standard text and special enum types, apply custom formatting rules from the current context, and optionally ignore capitalization?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/types.py",
+        "start_line": 370,
+        "end_line": 386
+      },
+      {
+        "path": "src/click/types.py",
+        "start_line": 388,
+        "end_line": 406
+      }
+    ]
+  },
+  {
+    "qid": "m043",
+    "question": "How does the system organize and display a list of available sub-tasks after showing general usage instructions, specifically regarding which tasks are included, how their descriptions are truncated to fit the screen width, and how they are grouped under a dedicated section?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 2397,
+        "end_line": 2399
+      },
+      {
+        "path": "src/click/core.py",
+        "start_line": 2401,
+        "end_line": 2427
+      }
+    ]
+  },
+  {
+    "qid": "m044",
+    "question": "How does the system handle a situation where a user needs to be asked for a yes or no decision, but the developer wants to ensure the question is only shown if the user hasn't already provided an answer?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 4052,
+        "end_line": 4099
+      },
+      {
+        "path": "src/click/termui.py",
+        "start_line": 289,
+        "end_line": 345
+      }
+    ]
+  },
+  {
+    "qid": "m045",
+    "question": "What happens to any resources that were opened for later cleanup if an error occurs during the process of closing them?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 704,
+        "end_line": 709
+      },
+      {
+        "path": "src/click/core.py",
+        "start_line": 711,
+        "end_line": 727
+      }
+    ]
+  },
+  {
+    "qid": "m046",
+    "question": "How does the system ensure that a specific title appears at the correct indentation level before being permanently stored in the output buffer?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/formatting.py",
+        "start_line": 213,
+        "end_line": 215
+      },
+      {
+        "path": "src/click/formatting.py",
+        "start_line": 155,
+        "end_line": 157
+      }
+    ]
+  },
+  {
+    "qid": "m047",
+    "question": "How does the system ensure that a list of items with optional descriptions is formatted into a readable, multi-column layout where short terms align vertically and long descriptions wrap to subsequent indented lines?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 1323,
+        "end_line": 1334
+      },
+      {
+        "path": "src/click/formatting.py",
+        "start_line": 238,
+        "end_line": 280
+      }
+    ]
+  },
+  {
+    "qid": "m048",
+    "question": "How does the system decide which suggestions to show when a user types a partial command, considering whether matching should ignore capital letters and if there is a custom rule for standardizing text before comparing?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/types.py",
+        "start_line": 477,
+        "end_line": 497
+      },
+      {
+        "path": "src/click/types.py",
+        "start_line": 388,
+        "end_line": 406
+      }
+    ]
+  },
+  {
+    "qid": "m049",
+    "question": "What happens when a conversion operation fails and the system needs to report an error, specifically regarding how the original error message is handled if it is empty or unreadable?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/types.py",
+        "start_line": 265,
+        "end_line": 279
+      },
+      {
+        "path": "src/click/types.py",
+        "start_line": 215,
+        "end_line": 222
+      }
+    ]
+  },
+  {
+    "qid": "m050",
+    "question": "How does the system decide whether to issue a deprecation warning when a user provides an option that has been marked as outdated?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 3322,
+        "end_line": 3411
+      },
+      {
+        "path": "src/click/core.py",
+        "start_line": 3024,
+        "end_line": 3042
+      }
+    ]
+  },
+  {
+    "qid": "m051",
+    "question": "When printing text that might contain colored formatting codes, how does the system decide whether to remove those colors based on the type of output destination and any explicit user instructions?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/utils.py",
+        "start_line": 235,
+        "end_line": 329
+      },
+      {
+        "path": "src/click/_compat.py",
+        "start_line": 502,
+        "end_line": 513
+      }
+    ]
+  },
+  {
+    "qid": "m052",
+    "question": "What happens to the text formatting when a code block is automatically closed after finishing its execution, and how does that closing process affect the current indentation level?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/formatting.py",
+        "start_line": 282,
+        "end_line": 295
+      },
+      {
+        "path": "src/click/formatting.py",
+        "start_line": 163,
+        "end_line": 165
+      }
+    ]
+  },
+  {
+    "qid": "m053",
+    "question": "How does the system ensure that a custom closing message is displayed with consistent indentation and proper line wrapping across different screen widths?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 1336,
+        "end_line": 1343
+      },
+      {
+        "path": "src/click/formatting.py",
+        "start_line": 222,
+        "end_line": 236
+      }
+    ]
+  },
+  {
+    "qid": "m054",
+    "question": "How does the system determine which subcommands to include in its informational summary and what specific order they will appear in?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 2208,
+        "end_line": 2224
+      },
+      {
+        "path": "src/click/core.py",
+        "start_line": 2388,
+        "end_line": 2390
+      }
+    ]
+  },
+  {
+    "qid": "m055",
+    "question": "How does the system decide whether to treat an unknown input as a generic string or attempt to infer its specific data structure based on a provided default value?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/types.py",
+        "start_line": 1327,
+        "end_line": 1368
+      },
+      {
+        "path": "src/click/types.py",
+        "start_line": 1282,
+        "end_line": 1314
+      }
+    ]
+  },
+  {
+    "qid": "m056",
+    "question": "What happens when a user provides input that cannot be interpreted as a valid boolean value?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/types.py",
+        "start_line": 841,
+        "end_line": 853
+      },
+      {
+        "path": "src/click/types.py",
+        "start_line": 215,
+        "end_line": 222
+      }
+    ]
+  },
+  {
+    "qid": "m057",
+    "question": "What determines whether an error message appears with or without color formatting when a program is interrupted?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 104,
+        "end_line": 106
+      },
+      {
+        "path": "src/click/utils.py",
+        "start_line": 235,
+        "end_line": 329
+      }
+    ]
+  },
+  {
+    "qid": "m058",
+    "question": "How does the formatting logic for displaying multi-line text values differ when the underlying storage mechanism simply appends strings versus when it manages indentation and line breaks to create a structured table layout?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/formatting.py",
+        "start_line": 238,
+        "end_line": 280
+      },
+      {
+        "path": "src/click/formatting.py",
+        "start_line": 155,
+        "end_line": 157
+      }
+    ]
+  },
+  {
+    "qid": "m059",
+    "question": "How does invoking a command that is defined as an object rather than a direct function ensure that the correct default values are applied and that a new execution environment is properly established for that specific command?",
+    "kind": "multi",
+    "gold": [
+      {
+        "path": "src/click/core.py",
+        "start_line": 872,
+        "end_line": 922
+      },
+      {
+        "path": "src/click/core.py",
+        "start_line": 856,
+        "end_line": 862
+      }
+    ]
+  }
+]
