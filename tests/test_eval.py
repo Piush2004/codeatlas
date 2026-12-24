@@ -95,6 +95,17 @@ def test_generate_drops_leaky_questions(settings):
         s.close()
 
 
+def test_answer_eval_reports_gold_citation_rate(svc):
+    from codeatlas.eval.run import run_answer_eval
+    from codeatlas.retrieve.pipeline import RetrievalConfig
+
+    svc.llm.reply = "Keys are normalized [1] and stored [2]."
+    items = [EvalItem("q1", "normalize key whitespace", "single", [GoldSpan("pkg/util.py", 4, 6)])]
+    out = run_answer_eval(svc, "local__sample_repo", items, RetrievalConfig(mode="bm25", rerank=False, graph=False))
+    assert out["cites_gold_rate"] == 1.0 and 0 < out["citation_precision"] <= 1.0
+    assert out["off_topic_abstention"] == 0.0  # the fake always answers
+
+
 def test_run_eval_one_row_per_config(svc):
     items = [EvalItem("q1", "normalize key whitespace", "single", [GoldSpan("pkg/util.py", 4, 6)]),
              EvalItem("q2", "store value save key", "multi",

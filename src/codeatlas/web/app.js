@@ -252,7 +252,8 @@ async function loadEval() {
         <td>${c.latency_ms.p50.toFixed(0)}</td><td>${c.latency_ms.p95.toFixed(0)}</td></tr>`).join("")}</tbody></table>`;
 
   const ans = r.answers ? `<div class="card answers-card">
-      <div class="kpi"><div class="v">${(r.answers.citation_precision * 100).toFixed(0)}%</div><div class="l">citation precision (cited code overlaps gold)</div></div>
+      ${r.answers.cites_gold_rate != null ? `<div class="kpi"><div class="v">${(r.answers.cites_gold_rate * 100).toFixed(0)}%</div><div class="l">answers that cite the gold code</div></div>` : ""}
+      <div class="kpi"><div class="v">${(r.answers.citation_precision * 100).toFixed(0)}%</div><div class="l">citation precision (share of citations on gold)</div></div>
       <div class="kpi"><div class="v">${(r.answers.cited_rate * 100).toFixed(0)}%</div><div class="l">answers with citations</div></div>
       <div class="kpi"><div class="v">${(r.answers.off_topic_abstention * 100).toFixed(0)}%</div><div class="l">abstained on off-topic questions</div></div>
       <div class="kpi"><div class="v">${r.answers.n}</div><div class="l">answers checked (${esc(r.answers.config)})</div></div></div>` : "";

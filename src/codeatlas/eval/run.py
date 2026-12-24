@@ -74,7 +74,7 @@ def run_eval(service, repo_id: str, items: list[EvalItem], configs: list[Retriev
 def run_answer_eval(service, repo_id: str, items: list[EvalItem], cfg: RetrievalConfig, n: int = 15) -> dict:
     """End-to-end check on a sample: are citations on gold code, and does it abstain when it should?"""
     sample = items[:n]
-    precisions, answered, cited = [], 0, 0
+    precisions, answered, cited, hit_gold = [], 0, 0, 0
     for it in sample:
         ans = service.ask(repo_id, it.question, cfg)
         if ans.not_found:
@@ -84,12 +84,14 @@ def run_answer_eval(service, repo_id: str, items: list[EvalItem], cfg: Retrieval
             cited += 1
             good = sum(any(overlaps(c, g) for g in it.gold) for c in ans.citations)
             precisions.append(good / len(ans.citations))
+            hit_gold += good > 0
     abstained = sum(service.ask(repo_id, q, cfg).not_found for q in OFF_TOPIC)
     out = {
         "config": cfg.name, "n": len(sample),
         "answered_rate": round(answered / len(sample), 4) if sample else 0.0,
         "cited_rate": round(cited / answered, 4) if answered else 0.0,
         "citation_precision": round(sum(precisions) / len(precisions), 4) if precisions else 0.0,
+        "cites_gold_rate": round(hit_gold / answered, 4) if answered else 0.0,
         "off_topic_abstention": round(abstained / len(OFF_TOPIC), 4),
     }
     path = service.settings.eval_dir / repo_id / "results.json"

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
+import sys
 from pathlib import Path
 from typing import Annotated
 
@@ -15,6 +16,10 @@ from rich.table import Table
 
 from codeatlas.config import Settings
 from codeatlas.retrieve.pipeline import EVAL_CONFIGS, RetrievalConfig
+
+for _stream in (sys.stdout, sys.stderr):  # Windows pipes default to cp1252, which can't print "→" or code
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
 
 app = typer.Typer(help="CodeAtlas — ask questions about a codebase, get answers cited to file:line.",
                   no_args_is_help=True)
