@@ -276,7 +276,7 @@ async function loadEval() {
 }
 
 function barChart(r) {
-  const W = 520, rowH = 46, pad = 150, H = r.configs.length * rowH + 10;
+  const W = 560, rowH = 46, pad = 200, H = r.configs.length * rowH + 10;
   const x = (v) => pad + v * (W - pad - 40);
   const bars = r.configs.map((c, i) => {
     const y = i * rowH + 6, a = c.metrics.all["recall@5"] || 0, m = c.metrics.multi?.["all_gold@8"] ?? 0;

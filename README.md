@@ -7,7 +7,7 @@ tree-sitter, builds a call graph, indexes everything in Qdrant with hybrid BM25 
 cross-encoder (fused with the search ranking), pulls in callers/callees, and has a local LLM (Qwen 3.5 9B via Ollama) answer with numbered
 citations that link to the exact lines on GitHub. It runs on a laptop with no paid APIs.
 
-![CodeAtlas answering a question about pallets/click](docs/screenshot-ask.png)
+![CodeAtlas answering a question about pallets/click](docs/screenshot-ask.jpg)
 
 ## What makes it more than a "chat with your repo" demo
 
@@ -87,6 +87,8 @@ Reranker comparison on the same questions (pallets__click):
 
 End to end (15 questions, `hybrid+rerank-fuse+graph`): answers cite the gold code **53%** of the time; 34% of all citations land on gold; off-topic questions refused **88%**.
 <!-- RESULTS:END -->
+
+![The eval page: metrics per configuration, multi-hop chart, per-question ranks](docs/screenshot-eval.jpg)
 
 ## Architecture
 
@@ -213,6 +215,9 @@ src/codeatlas/
   eval/     generate.py (leak-filtered questions) · metrics.py · run.py
   api/      app.py (FastAPI)          web/  index.html · app.js · styles.css (no build step)
   service.py (registry, indexing jobs)   cli.py (Typer)
+scripts/    ablate_reranker.py (compare cross-encoders) · results_table.py (README tables from results JSON)
+evalsets/   hand-written questions, gold given as path::qualname
+docs/results/  the eval questions and results behind the tables above
 tests/      unit + API tests on a fixture repo with fake embedder/reranker/LLM (no downloads, no GPU)
 ```
 
