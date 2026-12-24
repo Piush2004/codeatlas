@@ -126,3 +126,15 @@ def test_manual_items_resolve_symbols_to_spans(svc, tmp_path):
     items = load_manual(svc, "local__sample_repo", path)
     assert [len(i.gold) for i in items] == [1, 2]  # the unresolvable item is dropped
     assert items[0].kind == "manual" and items[0].gold[0] == GoldSpan("pkg/util.py", 4, 6)
+
+
+def test_generate_caps_llm_calls_when_everything_leaks(settings):
+    settings.allow_local_paths = True
+    llm = FakeLLM("What does normalize_key do?")  # always leaks -> every attempt rejected
+    s = Service(settings, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=llm)
+    try:
+        s.add_repo(str(FIXTURE), wait=True)
+        generate(s, "local__sample_repo", n_single=1, n_multi=1)
+        assert llm.calls <= 3 * 1 + 3 * 1
+    finally:
+        s.close()

@@ -20,6 +20,7 @@ from codeatlas.models import Chunk
 
 MIN_LINES = 3
 MAX_CODE_CHARS = 3500
+ATTEMPTS_PER_ITEM = 3  # LLM calls allowed per wanted question; bounds cost when the leak filter rejects a lot
 
 SINGLE_PROMPT = """Below is one function from a codebase.
 
@@ -144,11 +145,12 @@ def generate(service, repo_id: str, n_single: int = 40, n_multi: int = 20, seed:
     # Single-hop: prefer documented functions (better questions), whole symbols only (first window).
     cands = sorted((c for c in chunks if _eligible(c) and c.end_line - c.start_line < 80), key=lambda c: c.id)
     documented = [c for c in cands if extract_docstring(c.code, c.lang) or _jsdoc(info.path, c)]
-    rest = [c for c in cands if c not in set(documented)]
+    doc_ids = {c.id for c in documented}
+    rest = [c for c in cands if c.id not in doc_ids]
     rng.shuffle(documented)
     rng.shuffle(rest)
-    for c in (documented + rest):
-        if sum(i.kind == "single" for i in items) >= n_single:
+    for attempt, c in enumerate(documented + rest):
+        if sum(i.kind == "single" for i in items) >= n_single or attempt >= ATTEMPTS_PER_ITEM * n_single:
             break
         doc = extract_docstring(c.code, c.lang) or _jsdoc(info.path, c)
         prompt = SINGLE_PROMPT.format(doc=f"Its documentation:\n{doc}\n\n" if doc else "", lang=c.lang,
@@ -163,11 +165,13 @@ def generate(service, repo_id: str, n_single: int = 40, n_multi: int = 20, seed:
              and _eligible(by_id[a]) and _eligible(by_id[b])]
     rng.shuffle(edges)
     used: set[str] = set()
+    attempts = 0
     for a, b in edges:
-        if sum(i.kind == "multi" for i in items) >= n_multi:
+        if sum(i.kind == "multi" for i in items) >= n_multi or attempts >= ATTEMPTS_PER_ITEM * n_multi:
             break
         if a.id in used:  # spread questions over different callers
             continue
+        attempts += 1
         prompt = MULTI_PROMPT.format(lang=a.lang, code_a=a.code[:MAX_CODE_CHARS // 2], lang_b=b.lang,
                                      code_b=b.code[:MAX_CODE_CHARS // 2])
         q = _clean(service.llm.chat([{"role": "user", "content": prompt}], temperature=0.3))
