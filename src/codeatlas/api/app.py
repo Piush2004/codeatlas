@@ -46,7 +46,7 @@ def create_app(service: Service) -> FastAPI:
 
     @app.middleware("http")
     async def require_token(request: Request, call_next):
-        path = request.url.path
+        path = request.scope["path"]  # raw ASGI path the router matches; url.path is rebuilt from Host
         if token and path.startswith("/api/") and path != "/api/health":
             given = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
             if not hmac.compare_digest(given.encode(), token.encode()):
