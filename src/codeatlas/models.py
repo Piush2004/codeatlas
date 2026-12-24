@@ -80,10 +80,14 @@ class RepoInfo:
     def to_dict(self) -> dict:
         return asdict(self)
 
+    @property
+    def is_local(self) -> bool:
+        return self.id.startswith("local__") or not self.url.startswith("https://github.com/")
+
     def public_dict(self) -> dict:
         """What the API returns: no server filesystem paths."""
         d = asdict(self)
         d.pop("path", None)
-        if self.sha == "local":
+        if self.is_local:
             d["url"] = f"local:{self.id.removeprefix('local__')}"
         return d

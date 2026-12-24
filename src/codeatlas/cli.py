@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 from typing import Annotated
 
 import typer
 from rich.console import Console
 from rich.markdown import Markdown
+from rich.markup import escape
 from rich.table import Table
 
 from codeatlas.config import Settings
@@ -20,6 +22,12 @@ eval_app = typer.Typer(help="Generate and run the retrieval eval.", no_args_is_h
 app.add_typer(eval_app, name="eval")
 console = Console()
 MANUAL_DIR = Path("evalsets")
+_CTRL = re.compile(r"\x1b\[[0-9;]*[A-Za-z]|[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+
+
+def _safe(s) -> str:
+    """Repo content is untrusted: drop terminal control sequences and escape Rich markup."""
+    return escape(_CTRL.sub("", str(s)))
 
 
 def make_service(allow_local: bool = True):
@@ -44,7 +52,7 @@ def index(source: Annotated[str, typer.Argument(help="GitHub URL, owner/name, or
         with console.status(f"Indexing {source} …"):
             info = svc.add_repo(source, wait=True)
         if info.status != "ready":
-            console.print(f"[red]Failed:[/] {info.error}")
+            console.print(f"[red]Failed:[/] {_safe(info.error)}")
             raise typer.Exit(1)
         console.print(f"[green]Ready[/] {info.id}: {info.n_files} files, {info.n_chunks} chunks, "
                       f"{len(svc.graph(info.id).edges())} call edges · {info.languages}")
@@ -74,14 +82,14 @@ def ask(repo: str, question: str,
     svc = make_service()
     try:
         ans = svc.ask(repo, question, RetrievalConfig(mode=mode, rerank=rerank, graph=graph))  # type: ignore[arg-type]
-        console.print(Markdown(ans.text))
+        console.print(Markdown(_CTRL.sub("", ans.text)))
         for c in ans.citations:
-            console.print(f"  [cyan][{c.n}][/] {c.path}:{c.start_line}-{c.end_line} ({c.qualname})"
-                          + (f"  {c.url}" if c.url else ""))
+            console.print(f"  [cyan]\\[{c.n}][/] {_safe(c.path)}:{c.start_line}-{c.end_line} ({_safe(c.qualname)})"
+                          + (f"  {_safe(c.url)}" if c.url else ""))
         if show_context:
             for i, h in enumerate(ans.hits, 1):
-                console.print(f"  ctx [{i}] {h.source:6} {h.score:7.3f}  {h.chunk.path}:{h.chunk.start_line}"
-                              f"-{h.chunk.end_line} {h.chunk.qualname}")
+                console.print(f"  ctx \\[{i}] {h.source:6} {h.score:7.3f}  {_safe(h.chunk.path)}:{h.chunk.start_line}"
+                              f"-{h.chunk.end_line} {_safe(h.chunk.qualname)}")
         console.print(f"[dim]{ans.config} · " + " · ".join(f"{k} {v:.0f}" for k, v in ans.timings.items()) + "[/]")
     finally:
         svc.close()

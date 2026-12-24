@@ -104,7 +104,7 @@ def create_app(service: Service) -> FastAPI:
 
     @app.get("/api/eval/{repo_id}")
     async def eval_results(repo_id: str):
-        service.get_repo(repo_id)
+        service.accessible_repo(repo_id)
         path = service.settings.eval_dir / repo_id / "results.json"
         if not path.exists():
             return JSONResponse({"detail": "No eval results yet. Run: codeatlas eval run " + repo_id},

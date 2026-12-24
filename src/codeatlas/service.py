@@ -8,7 +8,7 @@ import threading
 from collections import Counter
 from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from codeatlas.answer.answerer import Answer, Answerer
 from codeatlas.answer.llm import LLM, OpenAICompatLLM
@@ -86,7 +86,8 @@ class Service:
 
     def list_repos(self) -> list[RepoInfo]:
         with self._lock:
-            return sorted(self._repos.values(), key=lambda r: r.id)
+            repos = sorted(self._repos.values(), key=lambda r: r.id)
+        return [r for r in repos if self.settings.allow_local_paths or not r.is_local]
 
     def get_repo(self, repo_id: str) -> RepoInfo:
         with self._lock:
@@ -94,8 +95,15 @@ class Service:
                 raise RepoNotFound(f"Unknown repo {repo_id!r}")
             return self._repos[repo_id]
 
-    def ready_repo(self, repo_id: str) -> RepoInfo:
+    def accessible_repo(self, repo_id: str) -> RepoInfo:
+        """get_repo plus the local-folder gate, for every read path (ask, retrieve, snippets, eval)."""
         info = self.get_repo(repo_id)
+        if info.is_local and not self.settings.allow_local_paths:
+            raise BadRequest("Local folders are disabled on this server")
+        return info
+
+    def ready_repo(self, repo_id: str) -> RepoInfo:
+        info = self.accessible_repo(repo_id)
         if info.status in BUSY:
             raise RepoNotReady(f"{repo_id} is still indexing ({info.status})")
         if info.status != "ready":
@@ -107,8 +115,9 @@ class Service:
         """(repo_id, canonical url, local path or None)."""
         url = url.strip()
         if self.settings.allow_local_paths and not url.startswith(("https://", "http://")):
-            if url.startswith(("\\\\", "//")):  # UNC / device paths: never stat them (NTLM leak on Windows)
-                raise BadRequest("Network paths are not allowed")
+            norm = url.replace("\\", "/")
+            if norm.startswith(("//", "/?", "/.")) or PureWindowsPath(url).drive.startswith(("\\\\", "//")):
+                raise BadRequest("Network and device paths are not allowed")  # never stat them: NTLM leak
             p = Path(url).expanduser()
             if p.is_dir():
                 return f"local__{p.resolve().name}".lower(), str(p.resolve()), p.resolve()
@@ -202,8 +211,6 @@ class Service:
 
     def read_snippet(self, repo_id: str, path: str, start: int, end: int) -> dict:
         info = self.ready_repo(repo_id)
-        if info.sha == "local" and not self.settings.allow_local_paths:
-            raise BadRequest("Local folders are disabled on this server")
         if path not in self.indexed_files(repo_id):  # only files the indexer accepted, never arbitrary ones
             raise BadRequest("path is not an indexed file of this repo")
         root = Path(info.path).resolve()

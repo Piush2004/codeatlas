@@ -31,3 +31,7 @@ def test_index_ask_and_eval_flow(settings, monkeypatch):
     r = run(cli.app, ["eval", "run", "local__sample_repo"])
     assert r.exit_code == 0, r.output
     assert "bm25" in r.output and "R@5" in r.output
+
+
+def test_safe_strips_markup_and_control_chars():
+    assert cli._safe("[red]x[/]\x1b[31mevil\x07") == "\\[red]x\\[/]evil"  # whole ANSI sequence and BEL removed

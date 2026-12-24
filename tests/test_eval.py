@@ -103,3 +103,9 @@ def test_run_eval_one_row_per_config(svc):
     assert "all_gold@8" in row["metrics"]["multi"]
     assert row["latency_ms"]["p50"] >= 0
     assert (svc.settings.eval_dir / "local__sample_repo" / "results.json").exists()
+
+
+def test_eval_results_do_not_contain_server_paths(svc):
+    items = [EvalItem("q1", "normalize key", "single", [GoldSpan("pkg/util.py", 4, 6)])]
+    res = run_eval(svc, "local__sample_repo", items, EVAL_CONFIGS[:1])
+    assert str(FIXTURE.resolve()) not in json.dumps(res)

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeAtlas — ask your codebase</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2314b8a6'/><path d='M9 22l7-12 7 12' stroke='%23062a26' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <span class="name">CodeAtlas</span>
+      <span class="tag">answers cited to file:line</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="ask" class="active">Ask</button>
+      <button role="tab" data-tab="repos">Repos</button>
+      <button role="tab" data-tab="eval">Eval</button>
+    </nav>
+    <div class="health" id="health" title="LLM status"><span class="dot"></span><span class="label">checking…</span></div>
+  </header>
+
+  <main>
+    <!-- ASK -->
+    <section id="tab-ask" class="tab active">
+      <div class="ask-grid">
+        <div class="col-left">
+          <form id="ask-form" class="card ask-card">
+            <div class="row">
+              <label class="field grow">
+                <span>Repository</span>
+                <select id="ask-repo" required></select>
+              </label>
+            </div>
+            <label class="field">
+              <span>Question</span>
+              <textarea id="ask-q" rows="3" maxlength="1000" placeholder="e.g. How are command line options turned into Python values?" required></textarea>
+            </label>
+            <div class="examples" id="examples"></div>
+            <div class="controls">
+              <div class="seg" id="mode" role="radiogroup" aria-label="Search mode">
+                <button type="button" data-mode="bm25">BM25</button>
+                <button type="button" data-mode="dense">Dense</button>
+                <button type="button" data-mode="hybrid" class="on">Hybrid</button>
+              </div>
+              <label class="switch"><input type="checkbox" id="opt-rerank" checked><span></span>Rerank</label>
+              <label class="switch"><input type="checkbox" id="opt-graph" checked><span></span>Call graph</label>
+              <button class="primary" id="ask-btn" type="submit">Ask <kbd>Ctrl ↵</kbd></button>
+            </div>
+          </form>
+
+          <div id="answer" class="card answer hidden">
+            <div class="answer-head">
+              <span class="pill" id="ans-config"></span>
+              <span class="pill" id="ans-grounded"></span>
+            </div>
+            <div class="md" id="ans-text"></div>
+            <div class="timing" id="ans-timing"></div>
+          </div>
+          <div id="ask-empty" class="empty">
+            <h2>Ask anything about a codebase.</h2>
+            <p>CodeAtlas splits code into functions with tree-sitter, finds the relevant pieces with hybrid
+              BM25 + vector search, reranks them, follows the call graph, and has a local LLM answer with
+              citations you can click.</p>
+            <ol class="pipeline">
+              <li><b>Chunk</b> functions &amp; classes</li>
+              <li><b>Search</b> BM25 + dense, fused</li>
+              <li><b>Rerank</b> cross-encoder</li>
+              <li><b>Expand</b> callers / callees</li>
+              <li><b>Answer</b> with [n] citations</li>
+            </ol>
+          </div>
+        </div>
+
+        <aside class="col-right">
+          <div class="card sources">
+            <div class="card-title">Retrieved context <span class="muted" id="src-count"></span></div>
+            <ul id="src-list" class="src-list"><li class="muted pad">Sources appear here after you ask.</li></ul>
+          </div>
+          <div class="card viewer hidden" id="viewer">
+            <div class="viewer-head">
+              <span id="viewer-title" class="mono"></span>
+              <a id="viewer-link" target="_blank" rel="noopener noreferrer" class="link hidden">GitHub ↗</a>
+            </div>
+            <pre class="code" id="viewer-code"></pre>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- REPOS -->
+    <section id="tab-repos" class="tab">
+      <form id="add-form" class="card add-card">
+        <label class="field grow">
+          <span>Add a public GitHub repo</span>
+          <input id="add-url" placeholder="https://github.com/pallets/click  or  owner/name" required maxlength="500">
+        </label>
+        <button class="primary" type="submit">Index</button>
+      </form>
+      <p class="hint">Python, JavaScript and TypeScript are supported. Indexing runs locally: clone → tree-sitter chunks → call graph → embeddings into Qdrant.</p>
+      <div id="repo-list" class="repo-list"></div>
+    </section>
+
+    <!-- EVAL -->
+    <section id="tab-eval" class="tab">
+      <div class="row eval-top">
+        <label class="field"><span>Repository</span><select id="eval-repo"></select></label>
+        <div class="eval-meta muted" id="eval-meta"></div>
+      </div>
+      <div id="eval-body"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    Local-first RAG · tree-sitter · Qdrant · fastembed · Ollama · <a href="/docs" target="_blank">API docs</a>
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

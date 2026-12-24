@@ -60,7 +60,7 @@ def run_eval(service, repo_id: str, items: list[EvalItem], configs: list[Retriev
         })
     info = service.get_repo(repo_id)
     result = {
-        "repo_id": repo_id, "repo_url": info.url, "sha": info.sha,
+        "repo_id": repo_id, "repo_url": info.public_dict()["url"], "sha": info.sha,
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "models": {"dense": service.settings.dense_model, "sparse": service.settings.sparse_model,
                    "rerank": service.settings.rerank_model, "llm": service.settings.llm_model},

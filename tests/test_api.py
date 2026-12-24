@@ -154,3 +154,29 @@ def test_api_token_required_when_configured(make_client, settings):
     assert client.get("/api/repos").status_code == 401
     assert client.get("/api/repos", headers={"Authorization": "Bearer s3cret"}).status_code == 200
     assert client.get("/api/repos", headers={"Authorization": "Bearer wrong"}).status_code == 401
+
+
+@pytest.mark.parametrize("bad", ["\\\\host\\share", "//host/share", "\\/host/share", "/\\host\\share",
+                                 "\\\\?\\C:\\x", "\\\\.\\pipe\\x"])
+def test_mixed_separator_unc_paths_rejected(make_client, bad):
+    client, _ = make_client(allow_local=True)
+    assert client.post("/api/repos", json={"url": bad}).status_code == 400
+
+
+def test_local_repos_gated_everywhere_when_disabled(make_client, settings):
+    client, svc = make_client(allow_local=True)
+    repo_id = client.post("/api/repos", json={"url": str(FIXTURE)}).json()["id"]
+    _wait_ready(client, repo_id)
+    svc.settings.allow_local_paths = False  # e.g. indexed with the CLI, then served over HTTP
+    assert client.get("/api/repos").json() == []
+    assert client.post("/api/ask", json={"repo_id": repo_id, "question": "keys"}).status_code == 400
+    assert client.get(f"/api/eval/{repo_id}").status_code == 400
+    r = client.get(f"/api/repos/{repo_id}/file", params={"path": "pkg/util.py", "start": 1, "end": 2})
+    assert r.status_code == 400
+
+
+def test_local_url_redacted_even_before_sha_is_known(make_client):
+    client, svc = make_client()
+    svc._put(RepoInfo(id="local__x", url="C:/secret/place/x", status="queued"))
+    info = client.get("/api/repos/local__x").json()
+    assert "secret" not in str(info) and info["url"] == "local:x"
