@@ -13,7 +13,8 @@ FIXTURE = Path(__file__).parent / "fixtures" / "sample_repo"
 
 @pytest.fixture
 def settings(tmp_path) -> Settings:
-    return Settings(data_dir=tmp_path / "data", llm_base_url="http://llm.test/v1")
+    return Settings(data_dir=tmp_path / "data", llm_base_url="http://llm.test/v1",
+                    allowed_hosts=["localhost", "127.0.0.1", "testserver"])
 
 
 @pytest.fixture

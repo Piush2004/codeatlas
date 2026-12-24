@@ -105,11 +105,13 @@ class Service:
     # ---------- indexing ----------
     def _resolve_source(self, url: str) -> tuple[str, str, Path | None]:
         """(repo_id, canonical url, local path or None)."""
-        p = Path(url).expanduser()
-        if p.is_dir():
-            if not self.settings.allow_local_paths:
-                raise BadRequest("Indexing local folders is disabled on this server")
-            return f"local__{p.resolve().name}".lower(), str(p.resolve()), p.resolve()
+        url = url.strip()
+        if self.settings.allow_local_paths and not url.startswith(("https://", "http://")):
+            if url.startswith(("\\\\", "//")):  # UNC / device paths: never stat them (NTLM leak on Windows)
+                raise BadRequest("Network paths are not allowed")
+            p = Path(url).expanduser()
+            if p.is_dir():
+                return f"local__{p.resolve().name}".lower(), str(p.resolve()), p.resolve()
         try:
             return repo_id_from_url(url), normalize_repo_url(url).removesuffix(".git"), None
         except ValueError as exc:
@@ -147,6 +149,7 @@ class Service:
                 raise RuntimeError("No Python, JavaScript or TypeScript code found")
             graph = CodeGraph.build(chunks)
             graph.save(self.settings.graphs_dir / f"{repo_id}.json")
+            self._files_path(repo_id).write_text(json.dumps(sorted({c.path for c in chunks})), encoding="utf-8")
             with self._lock:
                 self._graphs[repo_id] = graph
             self._update(repo_id, status="embedding", n_files=n_files, n_chunks=len(chunks),
@@ -169,6 +172,13 @@ class Service:
                 self._graphs[repo_id] = g
             return g
 
+    def _files_path(self, repo_id: str) -> Path:
+        return self.settings.graphs_dir / f"{repo_id}.files.json"
+
+    def indexed_files(self, repo_id: str) -> set[str]:
+        p = self._files_path(repo_id)
+        return set(json.loads(p.read_text(encoding="utf-8"))) if p.exists() else set()
+
     def delete_repo(self, repo_id: str) -> None:
         info = self.get_repo(repo_id)
         if info.status in BUSY:
@@ -179,6 +189,7 @@ class Service:
             self._graphs.pop(repo_id, None)
             self._save_registry()
         (self.settings.graphs_dir / f"{repo_id}.json").unlink(missing_ok=True)
+        self._files_path(repo_id).unlink(missing_ok=True)
 
     # ---------- querying ----------
     def ask(self, repo_id: str, question: str, cfg: RetrievalConfig) -> Answer:
@@ -191,9 +202,11 @@ class Service:
 
     def read_snippet(self, repo_id: str, path: str, start: int, end: int) -> dict:
         info = self.ready_repo(repo_id)
+        if info.sha == "local" and not self.settings.allow_local_paths:
+            raise BadRequest("Local folders are disabled on this server")
+        if path not in self.indexed_files(repo_id):  # only files the indexer accepted, never arbitrary ones
+            raise BadRequest("path is not an indexed file of this repo")
         root = Path(info.path).resolve()
-        if not path or path.startswith(("/", "\\")) or ":" in path or "\\" in path:
-            raise BadRequest("path must be relative to the repo")
         target = (root / path).resolve()
         if not target.is_relative_to(root) or not target.is_file():
             raise BadRequest("path is outside the repo or not a file")

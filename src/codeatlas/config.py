@@ -33,6 +33,11 @@ class Settings(BaseSettings):
     # Index local folders (CLI/dev). Off for the HTTP API by default: it would let callers read server paths.
     allow_local_paths: bool = False
 
+    # HTTP hardening. Host allowlist blocks DNS-rebinding; set ["*"] only behind a trusted proxy.
+    allowed_hosts: list[str] = ["localhost", "127.0.0.1", "[::1]"]
+    # If set, every /api route except /api/health needs "Authorization: Bearer <token>".
+    api_token: str = ""
+
     @property
     def qdrant_path(self) -> Path:
         return self.data_dir / "qdrant"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import json
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -12,6 +13,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from codeatlas.answer.llm import LLMUnavailable
 from codeatlas.retrieve.pipeline import RetrievalConfig
@@ -39,6 +41,17 @@ def create_app(service: Service) -> FastAPI:
         service.close()
 
     app = FastAPI(title="CodeAtlas", version="0.1.0", lifespan=lifespan)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=service.settings.allowed_hosts)
+    token = service.settings.api_token
+
+    @app.middleware("http")
+    async def require_token(request: Request, call_next):
+        path = request.url.path
+        if token and path.startswith("/api/") and path != "/api/health":
+            given = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+            if not hmac.compare_digest(given.encode(), token.encode()):
+                return JSONResponse({"detail": "Missing or invalid API token"}, status_code=401)
+        return await call_next(request)
 
     @app.exception_handler(RepoNotFound)
     async def _nf(_r: Request, exc: RepoNotFound):
@@ -60,20 +73,20 @@ def create_app(service: Service) -> FastAPI:
 
     @app.get("/api/health")
     async def health():
-        return {"ok": True, "llm": await run_in_threadpool(service.llm_ok),
+        return {"ok": True, "auth": bool(token), "llm": await run_in_threadpool(service.llm_ok),
                 "llm_model": service.settings.llm_model, "dense_model": service.settings.dense_model}
 
     @app.get("/api/repos")
     async def list_repos():
-        return [r.to_dict() for r in service.list_repos()]
+        return [r.public_dict() for r in service.list_repos()]
 
     @app.post("/api/repos", status_code=202)
     async def add_repo(body: AddRepo):
-        return (await run_in_threadpool(service.add_repo, body.url)).to_dict()
+        return (await run_in_threadpool(service.add_repo, body.url)).public_dict()
 
     @app.get("/api/repos/{repo_id}")
     async def get_repo(repo_id: str):
-        return service.get_repo(repo_id).to_dict()
+        return service.get_repo(repo_id).public_dict()
 
     @app.delete("/api/repos/{repo_id}", status_code=204)
     async def delete_repo(repo_id: str):

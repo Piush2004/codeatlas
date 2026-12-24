@@ -106,3 +106,51 @@ def test_health(make_client):
     client, _ = make_client()
     body = client.get("/api/health").json()
     assert body["ok"] is True and body["llm"] is True
+
+
+def test_local_path_never_touched_when_disabled(make_client, monkeypatch):
+    client, svc = make_client(allow_local=False)
+    import codeatlas.service as service_mod
+
+    def boom(*a, **k):
+        raise AssertionError("filesystem touched")
+
+    monkeypatch.setattr(service_mod.Path, "is_dir", boom)
+    assert client.post("/api/repos", json={"url": "\\\\attacker\\share"}).status_code == 400
+
+
+def test_unc_paths_rejected_even_when_local_allowed(make_client):
+    client, _ = make_client(allow_local=True)
+    for bad in ["\\\\attacker\\share\\repo", "//attacker/share/repo"]:
+        assert client.post("/api/repos", json={"url": bad}).status_code == 400
+
+
+def test_file_endpoint_serves_only_indexed_files(make_client):
+    client, _ = make_client()
+    repo_id = client.post("/api/repos", json={"url": str(FIXTURE)}).json()["id"]
+    _wait_ready(client, repo_id)
+    for not_indexed in ["web/app.min.js", "node_modules/dep/index.js", "pkg/broken.py"]:
+        r = client.get(f"/api/repos/{repo_id}/file", params={"path": not_indexed, "start": 1, "end": 2})
+        assert r.status_code == 400, not_indexed
+
+
+def test_repo_responses_hide_server_paths(make_client):
+    client, _ = make_client()
+    repo_id = client.post("/api/repos", json={"url": str(FIXTURE)}).json()["id"]
+    info = _wait_ready(client, repo_id)
+    assert "path" not in info
+    assert all("path" not in r for r in client.get("/api/repos").json())
+
+
+def test_untrusted_host_header_rejected(make_client):
+    client, _ = make_client()
+    assert client.get("/api/health", headers={"host": "evil.example"}).status_code == 400
+
+
+def test_api_token_required_when_configured(make_client, settings):
+    settings.api_token = "s3cret"
+    client, _ = make_client()
+    assert client.get("/api/health").status_code == 200  # health stays open
+    assert client.get("/api/repos").status_code == 401
+    assert client.get("/api/repos", headers={"Authorization": "Bearer s3cret"}).status_code == 200
+    assert client.get("/api/repos", headers={"Authorization": "Bearer wrong"}).status_code == 401

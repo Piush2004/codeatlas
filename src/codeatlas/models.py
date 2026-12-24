@@ -79,3 +79,11 @@ class RepoInfo:
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+    def public_dict(self) -> dict:
+        """What the API returns: no server filesystem paths."""
+        d = asdict(self)
+        d.pop("path", None)
+        if self.sha == "local":
+            d["url"] = f"local:{self.id.removeprefix('local__')}"
+        return d
