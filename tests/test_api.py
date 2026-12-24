@@ -56,7 +56,7 @@ def test_full_flow_index_then_ask(make_client):
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["citations"][0]["n"] == 1 and body["grounded"] is True
-    assert body["hits"] and "llm_ms" in body["timings"] and body["config"] == "hybrid+rerank+graph"
+    assert body["hits"] and "llm_ms" in body["timings"] and body["config"] == "hybrid+rerank-fuse+graph"
 
     r = client.post("/api/ask", json={"repo_id": repo_id, "question": "keys", "mode": "bm25",
                                       "rerank": False, "graph": False})

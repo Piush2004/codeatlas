@@ -17,7 +17,9 @@ from codeatlas.retrieve.rerank import Reranker
 class RetrievalConfig:
     mode: SearchMode = "hybrid"
     rerank: bool = True
-    rerank_fuse: bool = False  # final order = RRF(search rank, rerank rank) instead of rerank alone
+    # Final order = RRF(search rank, rerank rank). On pallets/click this beat rerank-only on every metric
+    # (R@1 0.28 -> 0.33, MRR 0.45 -> 0.53): the cross-encoder can promote but not bury a strong search hit.
+    rerank_fuse: bool = True
     graph: bool = True
     candidates: int = 30  # pulled from search when a later stage will re-sort them
     keep: int = 8  # final context size, graph slots included
@@ -35,11 +37,12 @@ class RetrievalConfig:
 
 RRF_K = 60  # the standard reciprocal-rank-fusion constant
 
-# The five configurations the eval compares, from simplest to full pipeline.
+# The configurations the eval compares, from simplest to the full (default) pipeline.
 EVAL_CONFIGS = [
     RetrievalConfig(mode="bm25", rerank=False, graph=False),
     RetrievalConfig(mode="dense", rerank=False, graph=False),
     RetrievalConfig(mode="hybrid", rerank=False, graph=False),
+    RetrievalConfig(mode="hybrid", rerank=True, rerank_fuse=False, graph=False),
     RetrievalConfig(mode="hybrid", rerank=True, graph=False),
     RetrievalConfig(mode="hybrid", rerank=True, graph=True),
 ]

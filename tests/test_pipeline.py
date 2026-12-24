@@ -10,7 +10,8 @@ def _retriever(store, chunks, reranker=None):
 
 
 def test_config_names():
-    assert RetrievalConfig().name == "hybrid+rerank+graph"
+    assert RetrievalConfig().name == "hybrid+rerank-fuse+graph"
+    assert RetrievalConfig(rerank_fuse=False).name == "hybrid+rerank+graph"
     assert RetrievalConfig(mode="bm25", rerank=False, graph=False).name == "bm25"
 
 
@@ -39,7 +40,8 @@ def test_rerank_reorders_by_reranker_score(store, fixture_chunks):
             return [10.0 if ":: retry" in t else 0.0 for t in texts]
 
     r = _retriever(store, fixture_chunks, PreferRetry())
-    hits, timings = r.retrieve("sample", "user name formatting", RetrievalConfig(graph=False, keep=3))
+    cfg = RetrievalConfig(graph=False, keep=3, rerank_fuse=False)
+    hits, timings = r.retrieve("sample", "user name formatting", cfg)
     assert hits[0].chunk.qualname == "retry" and hits[0].source == "rerank"
     assert "rerank_ms" in timings
 
@@ -83,7 +85,8 @@ def test_rerank_fuse_blends_search_and_rerank_ranks(store, fixture_chunks):
     r = _retriever(store, fixture_chunks, Reverse())
     base = RetrievalConfig(mode="bm25", rerank=False, graph=False, keep=4, prefer_source=False)
     search_order = [h.chunk.id for h in r.retrieve("sample", "normalize key store value", base)[0]]
-    replace = RetrievalConfig(mode="bm25", rerank=True, graph=False, keep=4, candidates=4, prefer_source=False)
+    replace = RetrievalConfig(mode="bm25", rerank=True, rerank_fuse=False, graph=False, keep=4, candidates=4,
+                              prefer_source=False)
     fuse = RetrievalConfig(mode="bm25", rerank=True, rerank_fuse=True, graph=False, keep=4, candidates=4,
                            prefer_source=False)
     rep = [h.chunk.id for h in r.retrieve("sample", "normalize key store value", replace)[0]]
