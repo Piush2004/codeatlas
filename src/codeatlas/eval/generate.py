@@ -24,7 +24,8 @@ MAX_CODE_CHARS = 3500
 SINGLE_PROMPT = """Below is one function from a codebase.
 
 Write ONE question that a developer new to this codebase might ask, whose answer is this function.
-Describe the behaviour in plain English. Do NOT use any identifier names, file names, or code from it
+Describe the behaviour in plain English; the question must make sense to someone who has not seen the code.
+Do NOT use any identifier names, file names, or code from it
 (no function, class, variable or parameter names). Output only the question, nothing else.
 
 {doc}```{lang}
@@ -34,8 +35,9 @@ Describe the behaviour in plain English. Do NOT use any identifier names, file n
 MULTI_PROMPT = """Below are two functions from a codebase. The first one calls the second.
 
 Write ONE question a developer might ask whose full answer needs BOTH functions: how the first one's
-behaviour depends on what the second one does. Plain English only. Do NOT use any identifier names,
-file names, or code. Output only the question, nothing else.
+behaviour depends on what the second one does. The question must make sense on its own to someone who has
+never seen these functions, so describe the behaviour, never "the first function" or "this code".
+Plain English only. Do NOT use any identifier names, file names, or code. Output only the question.
 
 Function 1:
 ```{lang}
@@ -48,6 +50,12 @@ Function 2:
 ```"""
 
 _PY_DOC = re.compile(r'^[^\n]*\n\s*(?:[rRuU]?)("""|\'\'\')(.*?)\1', re.DOTALL)
+# Questions that point at the prompt ("the first function", "this file") are meaningless to a real user.
+_SELF_REF = re.compile(
+    r"\b(the (first|second|above|given|following|provided) (function|method|code|snippet|one)s?"
+    r"|th(is|ese) (function|method|file|code|snippet|class)e?s?|function [12]|the (first|second) one)\b",
+    re.I,
+)
 _IDENT_LIKE = re.compile(r"`|\b[a-z]+_[a-z0-9_]+\b|\b[a-z]+[A-Z][A-Za-z0-9]*\b|\b[A-Za-z]+\.[A-Za-z_]+\(|\w+\(\)")
 
 
@@ -107,7 +115,7 @@ def _name_terms(qualnames: list[str]) -> set[str]:
 
 def leaks(question: str, qualnames: list[str]) -> bool:
     """True if the question names the target symbol(s) or contains anything that looks like code."""
-    if _IDENT_LIKE.search(question):
+    if _IDENT_LIKE.search(question) or _SELF_REF.search(question):
         return True
     words = set(code_terms(question))
     return bool(words & _name_terms(qualnames))

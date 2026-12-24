@@ -44,6 +44,9 @@ def test_rank_metrics():
     ("Where are the args parsed?", True),
     ("Where are command line options turned into values?", False),
     ("How does Parser work?", True),
+    ("How does the first function decide whether to show colours?", True),
+    ("What does this method return when nothing is found?", True),
+    ("Does this file handle the flag correctly?", True),
 ])
 def test_leak_filter(question, bad):
     assert leaks(question, ["OptionParser.parse_args"]) is bad
