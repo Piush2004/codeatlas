@@ -1,5 +1,7 @@
 # CodeAtlas
 
+[![CI](https://github.com/Piush2004/codeatlas/actions/workflows/ci.yml/badge.svg)](https://github.com/Piush2004/codeatlas/actions/workflows/ci.yml)
+
 **Ask questions about any GitHub repo. Get answers cited to `file:line`. Every retrieval choice is measured.**
 
 CodeAtlas is a local-first RAG system for source code. It splits a repository into functions and classes with
